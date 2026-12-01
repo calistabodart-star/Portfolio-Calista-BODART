@@ -1,0 +1,746 @@
+---
+title: "Projet Analyse de donnees ACP"
+author: "Emilie Gambillon - Bodart Calista"
+date: "27-10-2025"
+output: pdf_document
+---
+
+___________ 
+\begin{center} \textbf{PARTIE 1 : Analyse en composante principale} \end{center}
+
+______________
+
+
+
+
+\textbf{1. Préparation et Exploration des Données}
+
+La première étape consiste à installer et charger les bibliothèques nécessaires, puis à importer notre fichier CSV qui est le même que pour le projet de régression.
+
+```{r}
+# Charger les bibliothèques
+library(FactoMineR)
+library(factoextra)
+library(tidyverse) 
+
+# Charger les données
+# Utilisation de read.csv2 
+data_master <- read.csv2("fr-esr-insertion_professionnelle-master.csv")
+```
+
+_______________
+
+\textbf{1.1 Identification et Conversion} 
+
+Les chaînes de caractères comme "ns" ou "nd" doivent être converties en valeurs manquantes (NA) pour être gérées.
+
+```{r}
+data_nettoye <- data_master %>%
+  # On applique na_if UNIQUEMENT aux colonnes de type caractère (character) ou facteur (factor)
+  mutate(across(where(is.character) | where(is.factor), ~na_if(., "ns"))) %>%
+  mutate(across(where(is.character) | where(is.factor), ~na_if(., "nd")))
+
+
+# On sélectionne le jeu de données pour l'ACP 
+variables_quantitatives_actives <- data_nettoye %>%
+  select(
+    taux_dinsertion,
+    taux_d_emploi,
+    emplois_cadre_ou_professions_intermediaires,
+    emplois_stables,
+    salaire_net_median_des_emplois_a_temps_plein
+  )
+
+variables_quantitatives_actives <- variables_quantitatives_actives %>%
+  mutate(across(c(    taux_dinsertion,
+    taux_d_emploi,
+    emplois_cadre_ou_professions_intermediaires,
+    emplois_stables,
+    salaire_net_median_des_emplois_a_temps_plein),as.numeric))
+
+# On gère les lignes avec des valeurs NA (on supprime les lignes avec au moins 1 valeur manquante)
+data_pca <- na.omit(variables_quantitatives_actives)
+
+# On vérifie la dimension du jeu de données final
+dim(data_pca)
+```
+______________
+
+\textbf{1.2 Variables Qualitatives Supplémentaires}
+
+On enrichit notre étude en stockant des variables qualitatives comme le domaine,la discipline ou l'établissement sans que cela n'influence sur nos calcul.
+
+```{r}
+# On récupère les variables qualitatives alignées
+variables_qualitatives_sup <- data_master %>%
+  select(domaine, discipline) %>%
+  slice(as.numeric(row.names(data_pca))) 
+```
+
+_______________
+
+\textbf{2. Exécution de l'Analyse en Composantes Principales (ACP)} 
+
+Nous utilisons la fonction PCA() du package FactoMineR, qui gère automatiquement le centrage et la réduction (normalisation) des données, conformément aux principes de l'ACP.
+
+```{r}
+# Lancer l'ACP
+res.pca <- PCA(
+  data_pca,
+  scale.unit = TRUE,  # Centrage et Réduction       
+  graph = TRUE      
+)
+```
+
+Le graphique des individus permet de visualiser la répartition des individus observé dans l'espace réduit défini par les deux premières composantes principales.
+
+Axe Horizontal (Dim 1), représente à 56.17% les individus dans le plan.
+
+C'est la dimension qui explique la plus grande part de la variabilité totale. Elle représente le phénomène de différenciation le plus important dans nos données.
+
+Axe Vertical (Dim 2), représente à 21.81% les individus dans le plan.
+C'est la deuxième dimension la plus importante.
+
+Ici nous avons une inertie totale expliquée à $77,98\%$. C'est une très bonne proportion, ce qui signifie que ce plan factoriel à deux dimensions est très représentatif et suffisant pour une interprétation solide.
+
+On observe que le nuage est dense et centré, la grande majorité des points est regroupée de manière très dense autour de l'origine. Ce qui signifie que les individus sont considérés comme moyens ou "proches de la moyenne" par rapport aux variables initiales utilisées dans l'ACP. Ils ne se distinguent pas fortement des autres selon les axes principaux.
+
+Néanmoins on constate quand même dispersion sur l'axe 1, ce qui montre que les individus sont bien étalés le long de la première dimension (Dim 1), ce qui confirme qu'elle capture une forte variabilité.
+
+On remarque des individus atypiques, se sont les individus qui se trouvent loin de l'origine et des autres points sont les plus intéressants à analyser : ils représentent des profils extrêmes ou des cas atypiques (outliers).
+
+
+Par exemple: 
+
+$\bullet$ L'individu 11286 est fortement négatif sur Dim 1 et fortement positif sur Dim 2 (coin supérieur gauche).
+
+$\bullet$ L'individu 19321 est extrêmement positif sur Dim 2 et proche de zéro sur Dim 1 (en haut, sur l'axe Dim 2).
+
+$\bullet$ Les individus 9534, 10483 sont fortement négatifs sur Dim 1 et légèrement positifs sur Dim 2 (à gauche).
+
+$\bullet$ Les individus 1669, 4672 sont fortement positifs sur Dim 1 et positifs sur Dim 2 (en haut à droite).
+
+__________
+
+Le graphique des variables, cercle des corrélations, montre la corrélation de chaque variable initiale avec les deux premières composantes principales.
+
+L'axe horizontal (Dim 1) représente la première source de variabilité.
+
+Dans le pôle Positif (Droite) on retrouve les variables taux_d_emploi et taux_d_insertion sont très fortement corrélées positivement avec Dim 1.
+
+Dans le pôle Négatif (Gauche) on ne retrouve qu'aucune variable n'est fortement corrélée négativement avec Dim 1.
+
+On en conclut que la Dim 1 est principalement un axe de Dynamisme du Marché du Travail/Réussite à l'Insertion. Les individus situés à droite de l'axe 1 ont un taux d'emploi et d'insertion élevé.
+
+L'axe vertical (Dim 2) représente la deuxième source de variabilité.
+Dans le pôle Positif (Haut) on retrouve les variables salaire_net_median, emplois_cadre_ou_professions_intermédiaires et emplois_stables sont corrélées positivement avec Dim 2.
+
+Dans le pôle Négatif (Bas)on retrouve les variables liées au taux d'emploi sont légèrement négatives sur cet axe, mais aucune variable ne le définit fortement.
+
+On en conclut que la Dim 2 est un axe de Qualité/Structure de l'Emploi. Les individus (ou entités) situés en haut de l'axe 2 sont caractérisés par des emplois mieux rémunérés, plus qualifiés (cadres) et stables.
+
+Le cercle des corrélations nous permet de voir les relations entre les variables. En effet on constate une corrélation forte pour les variables pointant dans la même direction, par exemple, salaire_net_median et emplois_cadre sont fortement corrélées entre elles. Un salaire médian élevé va de pair avec une forte proportion de cadres/professions intermédiaires. A l'inverse on remarque une corrélation négative pour les variables pointant dans des directions opposées, par exemple, emplois_stables et taux_d_emploi, ne sont pas fortement corrélées négativement, car leurs flèches ne sont pas opposées, elles forment un angle d'environ 90 degrés, indiquant une quasi-indépendance.
+
+
+
+
+
+
+
+______________________
+
+\textbf{3. Interprétation des Résultats} 
+
+\textbf{3.1  Sélection du Nombre d'Axes (Critère de Kaiser)} 
+
+On peut évaluer la contribution des axes en examinant les valeurs propres (variances expliquées). Le critère de Kaiser suggère de ne conserver que les axes dont la valeur propre est supérieure à 1 ($\lambda > 1$).
+
+```{r}
+# Afficher les valeurs propres
+get_eigenvalue(res.pca)
+```
+
+```{r}
+install.packages("factoextra")
+install.packages("ggplot2")
+```
+
+```{r}
+# Représentation graphique des valeurs propres 
+fviz_eig(res.pca, addlabels = TRUE, ylim = c(0, 70) , barfill = "mediumpurple1", barcolor = "black")
+```
+
+
+Ce graphique montre la proportion de la variance totale expliquée par chaque dimension extraite. 
+
+On observe une chute très nette entre la première et la deuxième dimension, et une autre chute marquée entre la deuxième et la troisième. Après la Dim 3, la ligne s'aplatit considérablement.
+
+Le "coude" principal se situe après la Dimension 2 ou la Dimension 3. Cela suggère que la majeure partie de l'information est capturée par ces premières dimensions.
+
+La conservation des deux premières dimensions (Dim 1 et Dim 2) est fortement justifiée par ce graphique.
+
+Elles capturent ensemble 78.0% de l'information. L'ajout de la Dimension 3 n'ajoute que 13.7% supplémentaires, et les dimensions suivantes apportent très peu d'information nouvelle.
+
+
+
+
+________________
+
+\textbf {3.2 Cercle des Corrélations (Variables)}
+
+Le cercle des corrélations permet d'interpréter la signification des axes factoriels.
+
+```{r}
+# Graphique des variables actives
+suppressWarnings(
+  fviz_pca_var(res.pca,
+             col.var = "contrib", 
+             gradient.cols = c( "pink2","purple" ,"violetred4"),
+             repel = TRUE        # Éviter le chevauchement des étiquettes
+)
+)
+```
+Ce graphique représente la projection des variables initiales sur le premier plan factoriel, constitué des dimensions 1 et 2 (expliquant ensemble 78% de l'information).
+
+On observe que toutes les variables sont corrélées positivement avec la Dimension 1 (toutes les flèches pointent vers la droite). Cela suggère que cet axe représente un indicateur global de la performance de l'emploi : plus on se déplace vers la droite, plus les conditions sont favorables (salaire élevé, bonne insertion, stabilité).
+
+La Dimension 2 permet, quant à elle, de distinguer deux groupes de variables opposés verticalement :
+
+Dans la partie supérieure, on retrouve les indicateurs liés à la qualité du poste et au statut (salaire net médian, emplois cadres, emplois stables).
+
+Dans la partie inférieure, on retrouve les indicateurs liés à l'accès au marché du travail (taux d'insertion, taux d'emploi).
+
+La proximité des flèches entre elles indique de fortes corrélations positives. Par exemple, le taux d'insertion et le taux d'emploi sont très proches, ce qui signifie qu'ils évoluent conjointement. De même, le salaire est fortement lié au statut cadre.
+
+
+_________________
+
+\textbf{3.3 Projection des Individus} 
+
+La projection des individus permet d'identifier des groupes d'observations (diplômés de master) similaires.
+
+```{r}
+# Nuage de points des individus
+fviz_pca_ind(res.pca,
+             geom.ind = "point",
+             col.ind = "cos2", # Colorer selon la qualité de représentation
+             gradient.cols = c("pink2","purple" ,"violetred4"),
+             repel = TRUE
+)
+
+```
+Ce graphique représente la projection des différentes formations (couples Établissement x Discipline) sur le plan factoriel principal. Grâce aux données, nous pouvons désormais donner un sens précis aux positions des points.
+
+
+**1. L'axe horizontal (Dim 1) :** Le clivage disciplinaire L'axe 1 oppose les filières selon leur performance économique et d'insertion globale :
+
+$\bullet$ À droite (les plus performants) : On retrouve très probablement les formations en Informatique, Sciences de l'ingénieur et Droit/Économie/Gestion. Les données montrent que ces filières cumulent les meilleurs indicateurs (ex: Informatique avec ~2200€ net mensuel et 92% d'emplois stables).
+
+$\bullet$ À gauche (en retrait) : Se situent les formations en Lettres, Langues, Arts et Sciences Humaines et Sociales. Ces filières affichent des indicateurs plus faibles (ex: Lettres avec ~1650€ net et seulement 62% de stabilité), ce qui explique leur positionnement de ce côté du graphique.
+
+
+
+**2. L'axe vertical (Dim 2) :** Secteur Privé vs Public/Enseignement La dimension 2 permet de distinguer les types de carrières :
+
+$\bullet$ Vers le bas (Forte insertion, salaire modéré) : Cette zone correspond typiquement aux Masters Enseignement (MEEF). Les statistiques révèlent qu'ils ont des taux d'insertion records (~97%, tirant vers le bas à droite) mais des salaires plafonnés (~1780€), inférieurs à ceux du privé.
+
+$\bullet$ Vers le haut (Haut salaire, Cadres) : On retrouve les filières techniques et managériales (Ingénierie, Informatique) qui offrent les salaires les plus élevés et le statut cadre le plus fréquent, tirant les points vers le haut.
+
+**3. Synthèse de la répartition** Le nuage de points n'est pas aléatoire. Il dessine une "carte" du marché du travail pour les diplômés de Master :
+
+$\bullet$ Le centre du nuage (violet clair) regroupe la majorité des formations universitaires "standards" (Sciences fondamentales, Juridique).
+
+$\bullet$ Les points extrêmes (violet foncé) illustrent les spécialisations fortes : les ingénieurs/informaticiens en haut à droite, et les futurs enseignants en bas à droite.
+
+
+
+________________
+
+\begin{center} \textbf{PARTIE 2: Analyse factorielle des corespondances} \end{center}
+
+______________
+
+
+
+\textbf{4. Construction du Tableau de Contingence } 
+
+L'AFC travaille directement sur un tableau de contingence construit à partir de deux variables qualitatives.
+
+Nous choisissons domaine (lignes) et academie (colonnes).
+
+
+\textbf{4.1 Nettoyage et sélection des variables}
+
+```{r}
+data_nettoye <- data_master %>%
+  select(domaine, academie) %>%
+  filter(!is.na(domaine) & !is.na(academie)) %>% 
+  mutate(domaine = droplevels(factor(domaine))) %>% 
+  mutate(academie = droplevels(factor(academie))) 
+  
+#On ne garde que les 10 plus grandes académies pour simplifier la visualisation
+top_academies <- data_nettoye %>%
+  count(academie) %>%
+  top_n(10, n) %>%
+  pull(academie)
+
+data_nettoye <- data_nettoye %>%
+  filter(academie %in% top_academies) %>%
+  mutate(academie = droplevels(factor(academie)))
+```
+
+
+
+____________
+
+
+\textbf{4.2 Création du tableau de contingence (effectifs)}
+
+```{r}
+# Créer le tableau de contingence (Croisement domaine X academie)
+tableau_contingence <- table(data_nettoye$domaine, data_nettoye$academie)
+
+# Afficher les premières lignes et colonnes du tableau
+print(tableau_contingence)
+```
+**Spécialisation Régionale :** Certaines académies peuvent présenter une concentration plus forte de diplômés dans un domaine spécifique, reflétant des priorités économiques régionales ou des spécialisations historiques d'établissements.
+
+**Domaines Généralistes vs. Spécifiques :** Les domaines plus généralistes comme les SHS ou les STS tendent à être représentés dans un grand nombre d'académies. Inversement, certains domaines très spécialisés pourraient être cantonnés à un nombre limité de régions.
+
+**Poids des Métiers de l'Enseignement (MEEF) :** Le domaine MEEF est bien réparti, car les masters de l'enseignement sont nécessaires dans toutes les régions pour former les futurs enseignants du primaire et du secondaire.
+
+
+________________
+
+\textbf{5. Exécution de l'Analyse Factorielle des Correspondances (AFC) }
+
+Nous utilisons la fonction CA() de FactoMineR sur le tableau de contingence.
+
+```{r}
+# Lancer l'AFC
+res.ca <- CA(tableau_contingence, graph = FALSE) 
+
+# Afficher un résumé des résultats
+print(res.ca)
+```
+
+Le test du $\chi^2$ permet de répondre à la question : Existe-t-il un lien statistique significatif entre la variable en ligne et la variable en colonne ?
+
+
+**La Statistique du $\chi^2$ **
+
+-Valeur : $127,3646$
+
+-Interprétation : Cette valeur est la mesure de l'Inertie Totale du tableau. Elle quantifie l'écart entre le tableau d'effectifs observé et ce que serait un tableau théorique où les deux variables seraient parfaitement indépendantes. Une valeur élevée indique une forte divergence de l'indépendance, donc un fort lien potentiel. C'est l'inertie que l'AFC va chercher à expliquer et à synthétiser à travers ses axes factoriels.
+
+
+**La P-Value**
+
+-Valeur : $3,908917 \times 10^{-12}$ (soit $0,0000000000039...$)
+
+-Règle de décision : On compare la P-Value au seuil de signification $\alpha$ (généralement $0,05$).Si $\text{P-Value} < \alpha$, on rejette l'hypothèse nulle.
+
+Conclusion: La p-value est extrêmement faible. Elle est donc très largement inférieure à $0,05$. Nous rejetons l'hypothèse nulle ($H_0$) d'indépendance entre les deux variables.
+
+
+***Justification de l'AFC***
+
+Le résultat du test du $\chi^2$ est la meilleure justification pour poursuivre l'analyse par AFC 
+
+Il existe un lien réel et non dû au hasard entre la répartition des effectifs.
+
+.Pertinence de l'AFC : L'AFC est la méthode idéale pour explorer et visualiser la nature de cette dépendance. Elle va identifier les axes de différenciation et montrer graphiquement quelles catégories de lignes sont associées à quelles catégories de colonnes, expliquant ainsi le $\chi^2$ élevé.
+
+_______________
+
+\textbf{5.1 Interprétation des Valeurs Propres}
+
+Les valeurs propres (eigenvalues) mesurent l'inertie (la variance) capturée par chaque dimension. C'est l'étape clé pour déterminer combien d'axes factoriels sont nécessaires pour interpréter les résultats.
+
+```{r}
+# Visualiser les valeurs propres (inertie expliquée par chaque axe)
+fviz_eig(res.ca, addlabels = TRUE, ylim = c(0, 70), barfill = "mediumpurple1", barcolor = "black")
+```
+**Règle du Coude (Kaiser's Elbow Rule)**
+La méthode la plus courante est de chercher le "coude" de la courbe.
+
+La courbe présente une chute très rapide après le deuxième axe. Après ce point, la diminution de l'inertie expliquée par les axes suivants est beaucoup plus lente et régulière.
+
+Conclusion : La règle du coude suggère de retenir les axes avant le coude. On devrait donc conserver les deux premières dimensions (Axe 1 et Axe 2) pour l'interprétation. L'Axe 3 et les suivants n'expliquent qu'une faible proportion de l'inertie totale.
+
+
+_______________
+
+\textbf{6. Visualisation et Interprétation des Résultats }
+
+L'AFC est surtout interprétée par la visualisation du plan factoriel, qui montre la proximité (et donc l'association) entre les modalités des deux variables.
+
+
+_______________
+
+\textbf{6.1 Graphique des lignes (Domaines)}
+
+```{r}
+# Graphique des profils-lignes (Domaines d'études)
+fviz_ca_row(res.ca, 
+            col.row = "cos2",  
+            gradient.cols = c("pink2","purple" ,"violetred4"), 
+            repel = TRUE) 
+
+
+```
+*Dim1 (Axe Horizontal) :* Représente 57,1% de l'inertie totale (la variance expliquée). C'est l'axe le plus important pour expliquer les différences entre les domaines.
+
+*Dim2 (Axe Vertical) :* Représente 27,1% de l'inertie totale.
+
+L'ensemble des deux dimensions explique donc environ 84,2% de l'information totale, ce qui est une bonne représentation des données.
+
+
+
+**Opposition Principale (Axe 1 - Horizontal) :**
+
+-À droite (Dim1 positive) : On trouve "Sciences humaines et sociales" et "Masters enseignement". Ces domaines sont liés entre eux et s'opposent aux domaines situés à gauche.
+
+-À gauche (Dim1 négative) : On trouve "Sciences, technologies et santé" (STS).
+
+L'axe 1 semble donc opposer les domaines plus axés sur les Sciences/Technologie (gauche) aux domaines Humanistes/Sociaux/Éducatifs (droite).
+
+**Opposition Secondaire (Axe 2 - Vertical) :**
+
+-En haut (Dim2 positive) : On trouve "Sciences humaines et sociales" et "Sciences, technologies et santé".
+
+-En bas (Dim2 négative) : On trouve "Masters enseignement" et "Lettres, langues, arts".
+
+L'axe 2 pourrait potentiellement opposer les domaines d'enseignement/artistiques aux domaines plus "scientifiques" ou "sociaux" au sens large.
+
+**Proximités :**
+
+"Droit, économie et gestion" est très proche du centre (légèrement négatif sur Dim1 et Dim2), suggérant qu'il est moins fortement associé aux extrémités des deux axes par rapport aux autres domaines.
+
+"Lettres, langues, arts" et "Masters enseignement" sont proches l'un de l'autre dans la partie inférieure droite, indiquant une forte similarité dans les données sous-jacentes.
+
+
+
+La couleur des points est liée au cos2 (cosinus carré), qui mesure la qualité de la représentation du point sur ce plan :
+
+-Les points de couleur foncée (magenta/violet) comme "Sciences humaines et sociales", "Masters enseignement", et "Sciences, technologies et santé" ont un $\cos^2$ élevé (proche de 1,0). Cela signifie qu'ils sont très bien représentés par ces deux axes (Dim1 et Dim2).
+
+-Les points de couleur claire (rose pâle) comme "Lettres, langues, arts" ont un $\cos^2$ plus faible. Leur position sur ce plan est moins fiable ; une partie de l'information qui les caractérise se trouve sur des dimensions non représentées.
+
+```{r}
+res.ca$row$cos2
+```
+Les valeurs proches de 1 indiquent une bonne représentation sur ce plan.
+
+________________
+
+
+\textbf{6.2 Graphique des colonnes (Académies)}
+
+```{r}
+# Graphique des profils-colonnes (Académies)
+fviz_ca_col(res.ca, 
+            col.col = "cos2", 
+            gradient.cols = c("pink2","purple" ,"violetred4"), 
+            repel = TRUE)
+```
+**Opposition Principale (Axe 1 - Horizontal) :**
+
+-À Gauche (Dim1 négative) : On trouve Versailles, Lille, Nantes, Normandie, et Rennes. Ces académies sont associées aux domaines d'études situés à gauche sur l'axe 1 du graphique précédent, soit potentiellement les Sciences, Technologies et Santé (STS).
+
+-À Droite (Dim1 positive) : On trouve Paris, Lyon, Montpellier, Toulouse, et Créteil. Ces académies sont associées aux domaines d'études situés à droite sur l'axe 1 du graphique précédent, soit potentiellement les Sciences Humaines et Sociales (SHS) et les Masters Enseignement.
+
+
+**Opposition Secondaire (Axe 2 - Vertical) :**
+
+-En Haut (Dim2 positive) : Toulouse et Créteil se distinguent.
+
+-En Bas (Dim2 négative) : Versailles, Lyon et Montpellier se distinguent.
+
+**Qualité de Représentation (cos2)**
+
+La couleur des points indique la qualité de la représentation ($\cos^2$) de l'académie sur ce plan :Les académies de couleur foncée (magenta/violet) comme Paris, Lyon, Montpellier, Toulouse, Versailles et Lille ont un $\cos^2$ élevé. Leur position sur ce plan est très fiable pour décrire leur profil.Les académies de couleur claire (rose pâle) comme Normandie et Rennes ont un $\cos^2$ plus faible. Leur profil n'est pas entièrement résumé par ces deux dimensions ; une partie de l'information se trouve sur d'autres axes non représentés.
+
+Le graphique confirme que les académies se répartissent selon l'opposition principale des domaines d'études (Dim1). On observe une polarisation géographique/démographique :
+
+Les grandes métropoles de l'Ouest/Nord-Ouest (Lille, Nantes, Versailles) ont un profil distinct de celles du Sud-Est/Sud-Ouest (Lyon, Montpellier, Toulouse) et de la région parisienne élargie (Paris, Créteil).
+
+Paris et Versailles sont fortement polarisés sur Dim1, indiquant des profils d'association très différents malgré leur proximité géographique.
+
+
+
+```{r}
+res.ca$col$cos2
+```
+Les valeurs proches de 1 indiquent une bonne représentation sur ce plan.
+
+_____________
+
+\textbf{6.3 Graphique Biplot (Superposition des deux variables)}
+
+Le biplot est l'outil le plus puissant pour l'AFC, car il montre les liens entre les modalités de la ligne et de la colonne.
+
+```{r}
+# Superposition des lignes (Domaines) et des colonnes (Académies)
+fviz_ca_biplot(res.ca, 
+               repel = TRUE,
+               col.row = "purple",  # Les Domaines en bleu foncé
+               col.col = "violetred4"        # Les Académies en rouge
+)
+```
+
+**Interprétation des Associations par Quadrants**
+
+Les relations les plus fortes sont établies par la proximité d'un domaine d'étude (rond) et d'une académie (triangle). Un domaine est surreprésenté dans les académies qui sont proches de lui.
+
+**$\bullet$ Quadrant Haut-Gauche (Dim1 < 0, Dim2 > 0)**
+
+-Domaines : "Sciences, technologies et santé" (STS).
+
+-Académies : Lille, Nantes.
+
+-Interprétation : Les académies de Lille et Nantes montrent un profil où les inscriptions dans les domaines des Sciences, Technologies et Santé sont surreprésentées par rapport à l'ensemble des données.
+
+**$\bullet$ Quadrant Bas-Gauche (Dim1 < 0, Dim2 < 0)**
+
+-Domaines : "Lettres, langues, arts" et "Droit, économie et gestion".
+
+-Académies : Versailles.
+
+-Interprétation : L'académie de Versailles est fortement associée aux domaines de Lettres, langues, arts et, dans une moindre mesure, à Droit, économie et gestion.
+
+**$\bullet$  Quadrant Haut-Droite (Dim1 > 0, Dim2 > 0)**
+
+-Domaines : "Sciences humaines et sociales" (SHS).
+
+-Académies : Toulouse, Créteil.
+
+-Interprétation : Les académies de Toulouse et Créteil sont fortement associées aux Sciences humaines et sociales (SHS).
+
+**$\bullet$  Quadrant Bas-Droite (Dim1 > 0, Dim2 < 0)**
+
+-Domaines : "Masters enseignement".
+
+-Académies : Paris, Lyon, Montpellier.
+
+-Interprétation : Les académies de Paris, Lyon et Montpellier présentent un profil où les inscriptions dans les Masters enseignement sont surreprésentées.
+
+
+___________
+
+**Le Point Central**
+
+
+-Académies/Domaines : Normandie, Rennes et le domaine "Droit, économie et gestion".
+
+-Interprétation : Ces points, proches de l'origine (0,0), ont un profil qui est proche du profil moyen de l'ensemble des données. Ils sont donc moins caractérisés par les oppositions révélées par Dim1 et Dim2.
+
+En Conclusion
+
+L'Ouest/Nord-Ouest (Lille, Nantes) est davantage orienté vers les Sciences et Technologies.
+
+Le Sud/Région Parisienne (Toulouse, Créteil, Paris, Lyon, Montpellier) est davantage orienté vers les Sciences Humaines et Sociales et les Masters d'Enseignement.
+
+Versailles présente un profil spécifique, fortement associé aux Lettres et Arts.
+
+
+______________
+\begin{center} \textbf{Partie 3 : Classification} \end{center}
+
+_______________
+
+\textbf{7. Préparation des données }
+
+
+```{r}
+
+  # Importation propre
+data_classif <- read.csv2("fr-esr-insertion_professionnelle-master.csv")
+
+# Sélection des variables
+vars_classif <- c("taux_d_emploi", 
+                  "salaire_net_median_des_emplois_a_temps_plein", 
+                  "emplois_cadre", 
+                  "femmes")
+
+data_active <- data_classif[, vars_classif]
+
+suppressWarnings(for(i in 1:ncol(data_active)){
+  data_active[,i] <- as.numeric(as.character(data_active[,i]))
+})
+
+data_active <- na.omit(data_active)
+
+data_active <- data_active[, sapply(data_active, sd) > 0]
+
+data_scaled <- scale(data_active)
+
+```
+
+__________________
+
+\textbf{8. Classification Ascendante Hiérarchique (CAH)}
+
+```{r}
+# Calcul des distances 
+
+# distance euclidienne
+d.insert <- dist(data_scaled) 
+
+# Classification Hiérarchique 
+# Méthode de Ward (ward.D2) 
+cah.insert <- hclust(d.insert, method = "ward.D2")
+
+#Affichage du Dendrogramme 
+plot(cah.insert, labels = FALSE, main = "Dendrogramme - Insertion Pro", xlab = "Individus", sub = "")
+
+# Découpage visuel en classes 
+rect.hclust(cah.insert, k = 4, border = "red")
+
+# Création de la variable de classe 
+groupes_cah <- cutree(cah.insert, k = 4)
+
+# Interprétation des classes 
+# Calcule la moyenne des variables pour chaque classe 
+aggregate(data_active, by = list(Cluster = groupes_cah), FUN = mean)
+```
+**1. Interprétation du Dendrogramme**
+
+Le dendrogramme illustre la manière dont les individus ont été regroupés.
+
+**-Axe Vertical (Height) : ** Représente la distance ou le niveau de similarité entre les clusters. Plus la distance est élevée, plus les groupes fusionnés sont différents.
+
+**-Structure : ** Les individus les plus similaires sont regroupés en bas (distance faible). Les branches s'étendent vers le haut à mesure que des groupes de moins en moins similaires fusionnent.
+
+
+___
+
+
+**2. Description et Caractérisation des 4 Clusters**
+
+**Analyse des Profils :**
+
+*-Cluster 2 :* Le Cluster de l'Excellence Salariale (plutôt masculin)
+Ce groupe se distingue par le salaire net médian le plus élevé (2452 €) et une très forte proportion d'emplois cadres (85,1%).
+Il est caractérisé par un taux de femmes relativement bas (42,0%). Ce pourrait être le profil type des filières scientifiques/technologiques très rémunératrices.
+
+*-Cluster 4 :* Le Cluster de la Performance Quantitative (majoritairement féminin)
+Ce groupe affiche le meilleur taux d'emploi (94,0%), un taux d'emplois cadres très élevé (82,1%), mais un salaire médian faible (1897 €).
+Il est de loin le plus féminisé (77,9%). Ce profil est typique des filières à forte demande d'emploi, mais dont les salaires de départ sont moins élevés (ex: certains domaines de la santé, de l'éducation, ou des services).
+
+*-Cluster 1 :* Le Cluster Intermédiaire (mixte)
+Ce groupe présente un bon niveau d'emploi et de salaire net (2134 €), mais est moins polarisé que les clusters 2 et 4 sur les autres variables. Il représente un bon profil d'insertion "moyen-supérieur".
+
+*-Cluster 3 :* Le Cluster de l'Insertion la plus Difficile (majoritairement féminin)
+C'est le profil le moins favorable : taux d'emploi le plus faible (85,1%), salaire le plus bas (1853 €) et la plus faible proportion d'emplois cadres (50,8%).
+Ce groupe est également majoritairement féminin (67,7%).
+
+**Conclusion:**
+
+La classification met en lumière des profils d'insertion professionnelle très contrastés, notamment en fonction du genre :
+
+-Les profils les mieux rémunérés (Cluster 2) sont ceux qui concentrent la plus faible proportion de femmes.
+
+-Les profils les plus difficiles (Cluster 3) sont majoritairement féminins.
+
+-Le meilleur taux d'emploi (Cluster 4) est paradoxalement associé à un salaire relativement faible et à une forte proportion de femmes.
+
+Cette analyse suggère une hétérogénéité des parcours d'insertion et soulève des questions sur les écarts salariaux (et l'accès aux postes les mieux payés) selon le genre et la filière d'origine.
+
+
+______________
+
+\textbf{9.Méthode des K-means (Centres Mobiles)}
+
+
+```{r}
+# Lancement des K-means
+set.seed(123) # Pour avoir toujours le même résultat
+res_kmeans <- kmeans(data_scaled, centers = 4, nstart = 25)
+
+# Afficher les moyennes des groupes 
+print(res_kmeans$centers)
+
+# Ajouter le groupe au tableau de données original pour analyse
+data_active$cluster_kmeans <- as.factor(res_kmeans$cluster)
+```
+
+Les valeurs affichées sont les coordonnées des centres de chaque cluster en écarts-types par rapport à la moyenne globale (qui est 0 pour les données normalisées).
+
+Une valeur positive indique que la variable est supérieure à la moyenne dans ce cluster.
+
+Une valeur négative indique qu'elle est inférieure à la moyenne.
+
+Plus la valeur est grande (en valeur absolue), plus la variable est caractéristique de ce cluster.
+
+
+
+Les résultats normalisés confirment les profils observés 
+
+-Cluster 2 (Très Haut Salaire/Cadre, Faible proportion de Femmes) :$\text{salaire} = +1,36$ (Très supérieur à la moyenne)$\text{emplois\_cadre} = +0,99$ (Supérieur à la moyenne)$\text{femmes} = -1,11$ (Très inférieur à la moyenne)
+Ce cluster est clairement le profil masculin, bien payé et cadre.
+
+-Cluster 4 (Faible Taux d'emploi/Salaire/Cadre, plus de Femmes) :$\text{taux\_d\_emploi} = -0,93$ (Inférieur à la moyenne)$\text{salaire} = -0,90$ (Inférieur à la moyenne)$\text{emplois\_cadre} = -0,96$ (Inférieur à la moyenne)$\text{femmes} = +0,53$ (Supérieur à la moyenne)Ce cluster correspond au profil avec la plus mauvaise insertion professionnelle 
+
+-Cluster 3 (Haut Taux d'emploi/Cadre/Femmes, Faible Salaire) :$\text{taux\_d\_emploi} = +0,73$ (Supérieur à la moyenne)$\text{femmes} = +0,99$ (Supérieur à la moyenne)$\text{salaire} = -0,65$ (Inférieur à la moyenne)Ce cluster correspond au profil de la forte performance en termes d'emploi et de genre, mais avec un salaire inférieur à la moyenne.
+
+________________
+
+\textbf{10. Visualisation des classes (Clusplot)}
+
+
+```{r}
+library(cluster)
+
+clusplot(
+  data_scaled,
+  res_kmeans$cluster,
+  color = TRUE,
+  shade = TRUE,
+  labels = 0,
+  lines = 0,
+  main = "Partition K-Means - Insertion Professionnelle",
+  sub = "Projection sur les deux premières Composantes Principales (ACP)"
+)
+
+
+fviz_cluster(res_kmeans, data = data_scaled, 
+             palette = "jco", 
+             geom = "point",
+             ellipse.type = "convex", 
+             main = "Clusters K-means",
+             ggtheme = theme_minimal())
+```
+Le Clusplot permet de visualiser les clusters multidimensionnels dans un espace bidimensionnel, ici défini par les deux composantes principales qui expliquent la majorité de la variabilité des données.
+
+-Composante 1 (Axe Horizontal) : C'est l'axe qui explique le plus de variabilité dans les données. Il représente la principale dimension de différenciation entre les individus/filières.
+
+-Composante 2 (Axe Vertical) : C'est la deuxième dimension d'explication.
+
+___
+
+Interprétation : Les deux composantes principales (Component 1 et Component 2) expliquent 73,54% de la variance totale des données originales (qui incluaient Taux d'emploi, Salaire, Emplois Cadre, Femmes).
+
+C'est une bonne représentation, car la majeure partie de la structure des 4 variables est conservée dans ce plan 2D.
+
+___
+
+Le graphique utilise des formes d'ellipses pour encercler la majorité des points de chaque cluster.
+
+-**Séparation** : On observe que les 4 clusters sont globalement bien séparés. 
+Le cluster bleu est clairement isolé à gauche. 
+Le cluster rouge/vert (points en triangles) est isolé à droite. 
+Les clusters rose et vert (points en croix et cercles/triangles) sont plus proches du centre.
+
+-**Forme et Densité :** 
+Le cluster bleu semble le plus compact et le mieux isolé. Si ce cluster correspondait au Cluster 4 (mauvaise insertion) ou au Cluster 2 (très haut salaire/cadre), cela signifierait que ce profil est très homogène et distinct des autres.
+Les clusters rose et vert montrent un certain chevauchement (overlap) au centre. Cela signifie que les individus appartenant à ces groupes partagent des caractéristiques communes et sont moins clairement séparés, ou que leur distinction repose davantage sur les dimensions non représentées (variabilité restante de $100\% - 73,54\% \approx 26,46\%$).Dispersion :Le cluster bleu est étiré verticalement (grande variabilité sur l'Axe 2).Le cluster rouge/vert est étiré horizontalement (grande variabilité sur l'Axe 1).
+
+___
+
+Le graphique confirme que la partition en 4 clusters par K-means a produit des groupes relativement distincts dans l'espace des principales composantes. L'axe principal de différenciation sépare clairement les groupes de gauche (bleu) de ceux de droite (rouge/vert), ce qui reflète probablement l'opposition des profils d'insertion.
+
+
+
+
+

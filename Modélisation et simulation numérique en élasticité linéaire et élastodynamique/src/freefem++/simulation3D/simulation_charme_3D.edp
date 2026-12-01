@@ -1,0 +1,154 @@
+load "msh3" // Bibliothèque obligatoire pour activer les fonctions de maillage et de résolution 3D dans FreeFem++
+
+//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// Déclaration des paramètres géométriques et physiques
+
+real L = 0.8; // Longueur totale de la poutre en mètres
+real c = 0.25; // Longueur de la surface de contact de l'enceinte en mètres
+real Lpg = 0.25; // Longueur du tronçon plein à gauche de la poutre en mètres
+real Lpd = 0.55; // Position où se termine le creux et commence le tronçon droit en mètres
+real Lpc = 0.30; // Longueur de la partie creusée de la poutre en mètres
+
+// Propriétés du charme commun
+real YouCharme = 14.5e9; // Module de Young E pour le charme en Pascals (14.5 GPa)
+real denCharme = 900; // Masse volumique du charme en kg/m^3
+real PoissonCharme = 0.40; // Coefficient de Poisson (nu) adimensionnel pour le charme
+real g = 9.81; // Accélération de la pesanteur terrestre en m/s^2
+real nn = 5; // Paramètre de base définissant la finesse globale du maillage (réduit à 5 pour économiser la RAM en 3D)
+real m = 8; // Masse de l'enceinte bluetooth en kg
+real largeur = 0.25; // Profondeur (dimension transverse en 3D) de la poutre en mètres
+
+//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// Calcul des propriétés mécaniques dérivées
+
+real chargeEnceinte = (m * g) / (c * largeur); // Calcul de la pression surfacique exercée par l'enceinte (Poids / Surface de contact 3D)
+real lambda = YouCharme * PoissonCharme / ((1.0 + PoissonCharme) * (1.0 - 2.0 * PoissonCharme)); // Calcul du premier coefficient de Lamé (lambda) à partir de E et nu
+real muCharme = YouCharme / (2.0 * (1.0 + PoissonCharme)); // Calcul du second coefficient de Lamé (mu), correspondant au module de cisaillement
+
+ofstream fichierResultats("deplacementsP_charme_3D.dat"); // Création/Ouverture du flux de fichier pour écrire les résultats (épaisseur et déplacement)
+
+//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// Début de la boucle itérative : e varie de 1 cm (0.01m) à 26 cm (0.26m) par pas de 1 cm
+
+for (real i = 0.01; i <= 0.26; i += 0.01) {
+    
+    real e = i; // Assignation de la variable d'itération i à l'épaisseur e 
+
+    // Définition des coordonnées du point de mesure P (centre de la géométrie)
+    // Attention : Suite à la rotation 3D (transfo), les axes changent. Z devient la hauteur, Y la profondeur.
+    real xP = 0.40; // Coordonnée X (milieu de la longueur de 0.8m)
+    real yP = -largeur / 2.0; // Coordonnée Y (milieu de la profondeur, négatif à cause de la rotation)
+    real zP = 0.0; // Coordonnée Z (face inférieure de la poutre, posée à Z=0)
+
+//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    // Définition des frontières 2D de base pour la poutre :
+
+    border pbd(t=0, L){x=t; y=0; label=1;}; // Basse complète de la poutre, allant de x=0 à x=L (label 1, bord libre)
+    border pdroite(t=0, e){x=L; y=t; label=3;}; // Droite, allant de y=0 à y=e (label 3, bord de Dirichlet pour encastrement)
+    border phd(t=L, Lpd){x=t; y=e; label=1;}; // Haute du tronçon droit plein (label 1, bord libre)
+    border pbmd(t=e, e/2){x=Lpd; y=t; label=1;}; // Rebord vertical intérieur droit (descente vers le creux) (label 1)
+    
+    border pcreuxDroite(t=Lpd, 0.525){x=t; y=e/2; label=1;}; // Horizontale creuse à droite de l'enceinte (label 1)
+    border pcreuxCentre(t=0.525, 0.275){x=t; y=e/2; label=4;}; // Zone de contact horizontale où repose l'enceinte (label 4, bord de Neumann)
+    border pcreuxGauche(t=0.275, Lpg){x=t; y=e/2; label=1;}; // Horizontale creuse à gauche de l'enceinte (label 1)
+    
+    border pbmg(t=e/2, e){x=Lpg; y=t; label=1;}; // Rebord vertical intérieur gauche (remontée depuis le creux) (label 1)
+    border phg(t=Lpg, 0){x=t; y=e; label=1;}; // Haute du tronçon plein gauche (label 1)
+    border pbg(t=e, 0){x=0; y=t; label=3;}; // Gauche, allant de y=e à y=0 (label 3, bord de Dirichlet pour encastrement)
+
+    // Définition des frontières 2D pour l'enceinte (le cube visuel) :
+    border pbed(t=e/2,(e/2)+0.25){x=0.525;y=t; label=2;}; // Bord droit de l'enceinte
+    border phed(t=0.525,0.275){x=t;y=(e/2)+0.25; label=2;}; // Bord supérieur de l'enceinte
+    border pheg(t=(e/2)+0.25,e/2){x=0.275;y=t; label=2;}; // Bord gauche de l'enceinte
+    border pbeg(t=0.275,0.525){x=t; y = e/2; label=2;}; // Bord inférieur de l'enceinte
+
+//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    // Calcul dynamique du nombre de segments pour le maillage :
+
+    int nnL = max(2., nn * L * 10); // Segments pour la longueur L
+    int nnH = max(2., nn * e * 10); // Segments pour la hauteur e
+    int nnPcD = max(2., nn * abs(Lpd - 0.525) * 10); // Segments pour la zone creuse droite
+    int nnPcC = max(2., nn * c * 10); // Segments pour la zone sous l'enceinte
+    int nnPcG = max(2., nn * abs(0.275 - Lpg) * 10); // Segments pour la zone creuse gauche
+
+    // Génération du maillage bidimensionnel de base (Th1 pour la poutre, Th2 pour l'enceinte)
+    mesh Th1 = buildmesh(pbd(nnL) + pdroite(nnH) + phd(nnL) + pbmd(nnH) + 
+                         pcreuxDroite(nnPcD) + pcreuxCentre(nnPcC) + pcreuxGauche(nnPcG) + 
+                         pbmg(nnH) + phg(nnL) + pbg(nnH));
+
+    mesh Th2 = buildmesh(pbed(nnL) + phed(nnL) + pheg(nnL) + pbeg(nnL));
+
+//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    // Extrusion des maillages 2D vers des volumes 3D :
+
+    int nnZ = max(2., nn * largeur * 10); // Calcul du nombre de couches  pour l'extrusion en profondeur
+    
+    // Création des volumes 3D par extrusion (buildlayers). 
+    // L'argument transfo=[x, -z, y] fait pivoter la géométrie à 90° : l'ancienne hauteur Y devient le nouvel axe vertical Z.
+    // Le '-z' prévient l'inversion de l'espace pour garder des volumes de tétraèdres positifs.
+    mesh3 Th3D = buildlayers(Th1, nnZ, zbound=[0, largeur], transfo=[x, -z, y]); 
+    mesh3 Th23D = buildlayers(Th2, 20, zbound=[0, largeur], transfo=[x, -z, y]); 
+
+//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    // Formulation de l'Élasticité en 3D :
+
+    fespace Vh3D(Th3D, [P1, P1, P1]); // Définition de l'espace des éléments finis sur le volume 3D, avec 3 degrés de liberté
+    Vh3D [u, v, w]; // Déclaration du vecteur déplacement inconnu (u=X, v=Y, w=Z)
+    Vh3D [uu, vv, ww]; // Déclaration des fonctions tests associées (uu=X, vv=Y, ww=Z)
+
+    // Macro pour l'opérateur divergence en 3D (somme des dérivées partielles)
+    macro div(u,v,w) (dx(u) + dy(v) + dz(w)) //
+
+    // Résolution du système linéaire généré par la méthode des éléments finis en 3D
+    solve Elasticity3D ([u, v, w], [uu, vv, ww])
+    
+    // Premier terme de la forme bilinéaire (lié au coefficient lambda) intégré sur tout le volume (int3d)
+    = int3d(Th3D)(
+          lambda * div(u,v,w) * div(uu,vv,ww)
+          
+    // Second terme lié au tenseur des déformations complet en 3D (intégrant les dérivées croisées dz)
+        + 2.*muCharme * ( 
+              dx(u)*dx(uu) + dy(v)*dy(vv) + dz(w)*dz(ww) 
+            + 0.5*(dy(u)+dx(v))*(dy(uu)+dx(vv)) 
+            + 0.5*(dz(u)+dx(w))*(dz(uu)+dx(ww)) 
+            + 0.5*(dz(v)+dy(w))*(dz(vv)+dy(ww)) 
+        )
+    )
+    
+    // Ajout du travail des forces volumiques (Poids propre de la poutre)
+
+    + int3d(Th3D)(
+          denCharme * g * ww 
+    )
+    
+    // Ajout de la charge de l'enceinte posée sur la surface de contact
+ 
+    + int2d(Th3D, 4)(
+          chargeEnceinte * ww 
+    )
+    
+    // Application de la condition aux limites de Dirichlet : encastrement total (déplacements nuls sur X, Y et Z) sur les murs (label 3)
+    + on(3, u=0, v=0, w=0); 
+
+//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    // Extraction des résultats et Affichage :
+
+    // Extraction de la valeur absolue du déplacement vertical (w) évalué au point P géométrique
+    real descentePCharme = abs(w(xP, yP, zP)); 
+    
+    // Écriture de l'épaisseur courante et du déplacement correspondant dans le fichier de sauvegarde
+    fichierResultats << e << " " << descentePCharme << endl;
+    
+    // Affichage dans le terminal pour suivre l'avancement du calcul
+    cout << "Epaisseur e = " << e << " m ---> Descente (Charme) = " << descentePCharme << " m" << endl;
+
+    // Amplification mathématique du vecteur de déplacement pour rendre la déformation visible à l'œil nu
+    real coefVisuel = 500.0; 
+    
+    // Création d'un nouveau maillage géométrique dont tous les nœuds ont été déplacés (tordus) selon les résultats du solveur
+    mesh3 Th3DDeforme = movemesh(Th3D, [x + u*coefVisuel, y + v*coefVisuel, z + w*coefVisuel]);
+
+    // Commande de tracé graphique : affiche la poutre déformée (Th3DDeforme) et le volume du cube (Th23D) par-dessus
+ 
+    plot(Th3DDeforme, Th23D, wait=false, cmm="Deformation physique 3D Charme - Epaisseur e = " + e);
+}

@@ -1,0 +1,125 @@
+//Déclaration des paramètres
+
+real L = 0.8; // longueur totale de la poutre en mètres
+real c = 0.25; // longueur de la surface de contact de l'enceinte
+real Lpg = 0.25;// longueur du tronçon plein à gauche de la poutre
+real Lpd= 0.55;// position où se termine le creux et commence le tronçon droit
+real Lpc = 0.30;// longueur de la partie creusée de la poutre
+
+real YouCharme = 14.5e9; //module de Young E pour le charme commun en Pascals (11 GPa)
+real denCharme = 900; //masse volumique du charme commun en kg/m^3
+real PoissonCharme= 0.40;// coefficient de Poisson (nu) adimensionnel pour le charme commun
+real g = 9.81;// l'accélération de la pesanteur terrestre en m/s^2
+real nn=  10; // Paramètre de base définissant la finesse globale du maillage
+real m = 8; // masse de l'enceinte bluetooth en kg
+real largeur = 0.25; //profondeur (dimension transverse Z) de la poutre en mètres
+
+//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+real chargeEnceinte = (m * g) / (c * largeur); // Calcul de la pression surfacique h exercée par l'enceinte (Poids / Surface de contact)
+real lambda = YouCharme * PoissonCharme / ((1.0 + PoissonCharme) * (1.0 - 2.0 * PoissonCharme)); // Calcul du premier coefficient de Lamé (lambda) à partir de E et nu
+real muCharme = YouCharme / (2.0 * (1.0 + PoissonCharme)); // Calcul du second coefficient de Lamé (mu), correspondant au module de cisaillement
+
+ofstream fichierResultats("deplacementsP_charme_2D.dat"); // Création/Ouverture du flux de fichier pour écrire les résultats d'épaisseur et de déplacement
+
+//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// Début de la boucle itérative : e varie de 1 cm (0.01m) à 51 cm (0.51m) par pas de 1 cm
+
+for (real i = 0.01; i <= 0.51; i += 0.01) {
+    
+    real e = i; // Assignation de la variable d'itération i à l'épaisseur e 
+    real xP = 0.40;// Définition de la coordonnée X du point P (centre de la poutre)
+    real yP = 0.0;// Définition de la coordonnée Y du point P (face inférieure = 0)
+
+    // Définition de la frontière :
+    border pbd(t=0, L){x=t; y=0; label=1;}; //basse complète de la poutre, allant de x=0 à x=L (label 1, bord libre)
+    border pdroite(t=0, e){x=L; y=t; label=3;}; // droite, allant de y=0 à y=e (label 3, bord de Dirichlet pour encastrement)
+    border phd(t=L, Lpd){x=t; y=e; label=1;};// haute du tronçon droit plein (label 1, bord libre)
+    border pbmd(t=e, e/2){x=Lpd; y=t; label=1;}; //du rebord vertical intérieur droit (descente vers le creux) (label 1, bord libre)
+    
+    border pcreuxDroite(t=Lpd, 0.525){x=t; y=e/2; label=1;};// horizontale creuse à droite de l'enceinte (label 1)
+    border pcreuxCentre(t=0.525, 0.275){x=t; y=e/2; label=4;}; // zone de contact horizontale où repose l'enceinte (label 4, bord de Neumann pour la charge)
+    border pcreuxGauche(t=0.275, Lpg){x=t; y=e/2; label=1;}; //horizontale creuse à gauche de l'enceinte (label 1)
+
+    
+    border pbmg(t=e/2, e){x=Lpg; y=t; label=1;};// du rebord vertical intérieur gauche (remontée depuis le creux) (label 1)
+    border phg(t=Lpg, 0){x=t; y=e; label=1;};// haute du tronçon plein gauche (label 1)
+    border pbg(t=e, 0){x=0; y=t; label=3;}; //gauche, allant de y=e à y=0 (label 3, bord de Dirichlet pour encastrement)
+
+//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+   
+
+//Calcul dynamique du nombre de segments :
+    int nnL = max(2., nn * L * 10); // de maillage pour la longueur L pour éviter les erreurs d'arrondi
+    int nnH = max(2., nn * e * 10); // pour la hauteur e
+    int nnPcD = max(2., nn * abs(Lpd - 0.525) * 10); // pour la zone creuse droite
+    int nnPcC = max(2., nn * c * 10);// pour la zone sous l'enceinte
+    int nnPcG = max(2., nn * abs(0.275 - Lpg) * 10); // pour la zone creuse gauche
+
+    // Génération du maillage bidimensionnel (Th1) de la poutre en assemblant toutes les frontières définies
+    mesh Th1 = buildmesh(pbd(nnL) + pdroite(nnH) + phd(nnL) + pbmd(nnH) + 
+                         pcreuxDroite(nnPcD) + pcreuxCentre(nnPcC) + pcreuxGauche(nnPcG) + 
+                         pbmg(nnH) + phg(nnL) + pbg(nnH));
+
+//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    // Définition du bord: 
+    border pbed(t=e/2,(e/2)+0.25){x=0.525;y=t; label=2;}; //droit de l'enceinte
+    
+    border phed(t=0.525,0.275){x=t;y=(e/2)+0.25; label=2;};//supérieur de l'enceinte
+   
+    border pheg(t=(e/2)+0.25,e/2){x=0.275;y=t; label=2;}; //gauche de l'enceinte
+   
+    border pbeg(t=0.275,0.525){x=t; y = e/2; label=2;}; //inférieur de l'enceinte
+
+//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    // Génération du maillage bidimensionnel (Th2) représentant l'enceinte
+    mesh Th2 = buildmesh(pbed(nnL) + phed(nnL) + pheg(nnL) + pbeg(nnL));
+
+
+    
+    fespace Vh(Th1, [P1, P1]);// Définition de l'espace des éléments finis Vh sur le maillage Th1, avec des vecteurs P1 à 2 composantes
+    Vh [uu, vv];  // Déclaration du vecteur déplacement inconnu [uu (déplacement X), vv (déplacement Y)]
+    Vh [w, s];// Déclaration des fonctions tests [w, s] associées respectivement à uu et vv dans la formulation variationnelle
+
+
+    // Définition d'une macro pour l'opérateur divergence en 2D pour alléger l'écriture de la formulation
+    macro div(u,v) (dx(u) + dy(v)) //
+
+    // Résolution du système linéaire généré par la méthode des éléments finis
+    solve Elasticity ([uu, vv], [w, s])
+
+    // Écriture du premier terme de la forme bilinéaire a(u,v) de l'élasticité (lié au coefficient lambda)
+    = int2d(Th1)(
+          lambda * div(w,s) * div(uu,vv)
+
+    // Ajout du second terme de la forme bilinéaire (lié au tenseur des déformations et au coefficient mu)
+        + 2.*muCharme * ( dx(w)*dx(uu) + dy(s)*dy(vv) + 0.5*(dy(w)+dx(s))*(dy(uu)+dx(vv)) )
+    )
+
+    // Ajout du travail des forces volumiques (gravité orientée vers le bas, donc force additionnée sur 's')
+    + int2d(Th1)(
+          denCharme * g * s 
+    )
+
+    // Ajout de la pression de l'enceinte orientée vers le bas
+    + int1d(Th1, 4)(
+          chargeEnceinte * s 
+    )
+
+    // Application de la condition aux limites de Dirichlet : encastrement sur le label 3
+    + on(3, uu=0, vv=0);
+
+    // Extraction de la valeur absolue du déplacement vertical vv évalué au point de coordonnées (xP, yP)
+    real descentePCharme = abs(vv(xP, yP)); 
+
+    // Écriture de l'épaisseur courante et du déplacement correspondant dans le fichier de sauvegarde
+    fichierResultats << e << " " << descentePCharme << endl;
+    
+    // Affichage dans le terminal de l'itération courante pour le suivi d'exécution
+    cout << "Epaisseur e = " << e << " m ---> Descente = " << descentePCharme << " m" << endl;
+    
+    // Commande de tracé graphique pour visualiser le maillage Th1 et l'enceinte Th2 sans interrompre la boucle
+    plot(Th1, Th2, wait=false, cmm="Epaisseur e = " + e);
+} 
