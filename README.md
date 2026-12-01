@@ -1,6 +1,7 @@
+```text
 portfolio/
 ├── README.md                         
-├── 01-methodes-spectrales-helmholtz/         # Projet de fin de Master 1 : Mise en œuvre de méthodes spectrales pour la résolution numérique de problèmes elliptiques
+├── 01-methodes-spectrales-helmholtz/         # Projet de fin de Master 1 : Mise en œuvre de méthodes spectrales pour la résolution numérique de problèmes elliptiques 
 │   ├── Rapport_Pojet_M1_BODART_GAMBILLON     # Rapport du Projet         
 │   ├── CODES/                                # Ensemble des fichiers de codes en MATLAB
 │   └── doc/                                  # Contient le livre de référence, le sujet et le diapo de présentation
@@ -12,7 +13,7 @@ portfolio/
 │   └── doc/                                  # Sujet et rapport du projet
 |
 |
-├── 03-GAN-WGAN/                              # Projet de fin de Master 22 (en cours - non visible)
+├── 03-GAN-WGAN/                              # Projet de fin de Master 2 (en cours - non visible)
 |
 |
 ├── 04-analyse-donnes-acp-C++/                # Projet d'analyse en composante principale en C++ (en cours - non visible)
@@ -24,3 +25,4 @@ portfolio/
 └── 06-analyse-donnes-acp-afc/                # Projet d'analyse de données : Au-delà du diplôme: quels profils d'insertion pour les masters français?
 │   ├── fr-esr-insertion_professionnelle-master #dataset                                          
 │   └── Projet_acp_Bodart_Calista_et_Gambillon_Emilie    # Rapport en R markdown
+```
