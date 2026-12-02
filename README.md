@@ -13,16 +13,22 @@ portfolio/
 │   └── doc/                                  # Sujet et rapport du projet
 |
 |
-├── 03-GAN-WGAN/                              # Projet de fin de Master 2 (en cours - non visible)
+├──03-simulation-elastoplasticite-ansys/      # TP découverte sur la caractérisation élastoplastique de l’aluminium AA5182 avec ANSYS
+│   ├── Compte-rendu TP        
+│   ├── src/                                  # Ensemble des fichiers de codes en R et ANSYS
+│   └── doc/                                  # Sujet et data 
 |
 |
-├── 04-analyse-donnes-acp-C++/                # Projet d'analyse en composante principale en C++ (en cours - non visible)
+├── 04-GAN-WGAN/                              # Projet de fin de Master 2 (en cours - non visible)
 |
 |
-├── 05-analyse-donnes-series_financieres/     # Projet d'analyse de séries financières (en cours - non visible)
+├── 05-analyse-donnes-acp-C++/                # Projet d'analyse en composante principale en C++ (en cours - non visible)
 |
 |
-└── 06-analyse-donnes-acp-afc/                # Projet d'analyse de données : Au-delà du diplôme: quels profils d'insertion pour les masters français?
+├── 06-analyse-donnes-series_financieres/     # Projet d'analyse de séries financières (en cours - non visible)
+|
+|
+└── 07-analyse-donnes-acp-afc/                # Projet d'analyse de données : Au-delà du diplôme: quels profils d'insertion pour les masters français?
 │   ├── fr-esr-insertion_professionnelle-master #dataset                                          
 │   └── Projet_acp_Bodart_Calista_et_Gambillon_Emilie    # Rapport en R markdown
 ```
