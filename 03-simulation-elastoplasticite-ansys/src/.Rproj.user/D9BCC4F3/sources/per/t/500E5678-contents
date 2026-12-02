@@ -1,0 +1,251 @@
+---
+title: "TP MA1"
+author: "Calista"
+date: "2026-11-18"
+output: pdf_document
+---
+
+
+
+
+```{r}
+library(readxl)
+
+df <- read_excel("tensileTests.xls", skip = 2)
+
+# Constantes
+L0 <- 25              # mm
+S0 <- 20 * 2.5        # mm^2
+E  <- 70000           # MPa
+
+dl_matrix <- cbind(df[[1]], df[[4]], df[[7]])
+dl        <- rowMeans(dl_matrix, na.rm = TRUE)
+
+# On récupère toutes les forces
+F_0  <- df[[3]]
+F_45 <- df[[6]]
+F_90 <- df[[9]]
+``` 
+
+
+```{r}
+e   <- dl / L0
+eps <- log(1 + e)        # Déformation vraie (identique pour les 3 essais)
+
+sig_0  <- (F_0 / S0)  * (1 + e)
+sig_45 <- (F_45 / S0) * (1 + e)
+sig_90 <- (F_90 / S0) * (1 + e)
+
+sig_matrix  <- cbind(sig_0, sig_45, sig_90)
+sig_moyenne <- rowMeans(sig_matrix, na.rm = TRUE)
+
+eps_p <- eps - (sig_moyenne / E)
+sigma_0 <- sig_moyenne[1]
+
+valides   <- which(sig_moyenne > sigma_0 & eps_p > 0)
+eps_p_fit <- eps_p[valides]
+sig_fit   <- sig_moyenne[valides]
+
+Y <- log(sig_fit - sigma_0)
+X <- log(eps_p_fit)
+modele <- lm(Y ~ X)
+
+n <- as.numeric(coef(modele)["X"])
+K <- exp(as.numeric(coef(modele)["(Intercept)"]))
+
+cat("Paramètres de Ludwik\n")
+cat("sigma_0 (MPa) :", round(sigma_0, 2), "\n")
+cat("K (MPa)       :", round(K, 2), "\n")
+cat("n             :", round(n, 4), "\n")
+
+
+plot(eps_p, sig_moyenne, type = "p", pch = 16, col = "purple",
+     xlab = "Déformation plastique équivalente", ylab = "Contrainte vraie (MPa)",
+     main = "Modèle de Ludwik (Courbe Moyenne)")
+lines(eps_p_fit, sigma_0 + K * eps_p_fit^n, col = "black", lwd = 2)
+```
+
+
+
+
+
+```{r}
+
+eps_min <- 0
+eps_max <-1
+nb_points <- 20
+
+epsilon_p <- seq(from = eps_min, to = eps_max, length.out = nb_points)
+
+sigma <- sigma_0 + K * (epsilon_p^n)
+
+
+courbe_ludwik <- data.frame(
+  Deformation_Plastique = epsilon_p,
+  Contrainte_MPa = sigma
+)
+
+# Affichage des premières lignes
+head(courbe_ludwik)
+
+```
+
+
+
+```{r}
+
+courbe_ludwik
+
+# Tracé de la courbe de Ludwik discrétisée (20 points)
+plot(courbe_ludwik$Deformation_Plastique, courbe_ludwik$Contrainte_MPa,
+     type = "o", pch = 16, col = "red", lwd = 2,
+     xlab = expression(paste("Déformation plastique équivalente ", bar(epsilon)^p)),
+     ylab = "Contrainte d'écoulement (MPa)",
+     main = "Discrétisation multilinéaire de la loi de Ludwik (20 points)")
+
+grid()
+
+```
+
+
+
+
+```{r}
+library(readxl)
+
+L0 <- 25          # mm (longueur de référence l0)
+S0 <- 20 * 2.5    # mm^2 (section initiale complète)
+E  <- 70000       # MPa
+
+# DONNÉES EXPÉRIMENTALES 
+df <- read_excel("tensileTests.xls", skip = 2)
+
+dl_exp <- rowMeans(cbind(df[[1]], df[[4]], df[[7]]), na.rm = TRUE)
+F_0    <- df[[3]]
+F_45   <- df[[6]]
+F_90   <- df[[9]]
+F_exp  <- rowMeans(cbind(F_0, F_45, F_90), na.rm = TRUE)
+
+e_exp     <- dl_exp / L0
+eps_exp   <- log(1 + e_exp)
+sig_exp   <- (F_exp / S0) * (1 + e_exp)
+eps_p_exp <- eps_exp - (sig_exp / E)
+
+#  DONNÉES ANSYS : 3.5 mm (data_vf.csv) 
+ansys_35 <- read.csv("data_vf.csv", strip.white = TRUE)
+
+dl_35    <- ansys_35$UX_2 * 2 * 1000   # Symétrie x2 + m -> mm
+F_35     <- ansys_35$F_TOTAL * 2       # Symétrie x2 (en N)
+e_35     <- dl_35 / L0
+eps_35   <- log(1 + e_35)
+sig_35   <- (F_35 / S0) * (1 + e_35)
+eps_p_35 <- eps_35 - (sig_35 / E)
+
+# DONNÉES ANSYS : 8 mm (data0008.csv)
+ansys_8 <- read.csv("data0008.csv", strip.white = TRUE)
+
+dl_8    <- ansys_8$U_TOT * 1000        # Déjà total, juste m -> mm
+F_8     <- ansys_8$F_TOT               # Déjà total (en N)
+e_8     <- dl_8 / L0
+eps_8   <- log(1 + e_8)
+sig_8   <- (F_8 / S0) * (1 + e_8)
+eps_p_8 <- eps_8 - (sig_8 / E)
+
+# GRAPHE 1 : Force - Déplacement
+xmax_dl <- max(dl_exp, dl_35, dl_8, na.rm = TRUE)
+ymax_F  <- max(F_exp, F_35, F_8, na.rm = TRUE) * 1.05
+
+plot(dl_exp, F_exp, type = "l", col = "blue", lwd = 2,
+     xlim = c(0, xmax_dl), ylim = c(0, ymax_F),
+     xlab = expression(paste("Allongement ", Delta, "L (mm, sur ", l[0], " = 25 mm)")),
+     ylab = "Force de traction (N)",
+     main = "Comparaison Expérimental / ANSYS (Force - Déplacement)")
+
+lines(df[[1]], F_0,  col = "purple", lty = 3)
+lines(df[[4]], F_45, col = "purple", lty = 3)
+lines(df[[7]], F_90, col = "purple", lty = 3)
+lines(dl_exp, F_exp, col = "blue", lwd = 2)
+
+lines(dl_8,  F_8,  col = "darkorange", lwd = 2, type = "o", pch = 17, cex = 0.7)
+lines(dl_35, F_35, col = "red",        lwd = 2, type = "o", pch = 16, cex = 0.7)
+
+legend("bottomright",
+       legend = c("Essais 0°, 45°, 90°", "Moyenne expérimentale",
+                  "ANSYS (3.5 mm)", "ANSYS (8 mm)"),
+       col    = c("purple", "blue", "red", "darkorange"),
+       lty    = c(3, 1, 1, 1),
+       lwd    = c(1, 2, 2, 2),
+       pch    = c(NA, NA, 16, 17))
+
+# GRAPHE 2 : Contrainte vraie - Déformation plastique 
+xmax_ep  <- max(eps_p_exp, eps_p_35, eps_p_8, na.rm = TRUE)
+ymax_sig <- max(sig_exp, sig_35, sig_8, na.rm = TRUE) * 1.05
+
+plot(eps_p_exp, sig_exp, type = "p", pch = 16, col = "blue",
+     xlim = c(0, xmax_ep), ylim = c(100, ymax_sig),
+     xlab = "Déformation plastique équivalente",
+     ylab = "Contrainte vraie (MPa)",
+     main = "Comparaison Expérimental / ANSYS (Contrainte - Déformation)")
+
+ep_grid <- seq(0, xmax_ep, length.out = 200)
+lines(ep_grid, 129.17 + 581.19 * ep_grid^0.6163, col = "darkgreen", lty = 2, lwd = 2)
+
+lines(eps_p_8[eps_p_8 >= 0],   sig_8[eps_p_8 >= 0],   col = "darkorange", lwd = 2, type = "o", pch = 17, cex = 0.7)
+lines(eps_p_35[eps_p_35 >= 0], sig_35[eps_p_35 >= 0], col = "red",        lwd = 2, type = "o", pch = 16, cex = 0.7)
+
+legend("bottomright",
+       legend = c("Moyenne expérimentale", "Modèle de Ludwik (Q1)",
+                  "ANSYS (3.5 mm)", "ANSYS (8 mm)"),
+       col    = c("blue", "darkgreen", "red", "darkorange"),
+       lty    = c(NA, 2, 1, 1),
+       pch    = c(16, NA, 16, 17),
+       lwd    = c(NA, 2, 2, 2))
+```
+
+
+```{r}
+
+# Filtrage sur la plage commune (dl <= max expérimental = 5.84 mm)
+idx_communs <- which(dl_8 <= max(dl_exp, na.rm = TRUE))
+dl_comp     <- dl_8[idx_communs]
+F_ansys_c   <- F_8[idx_communs]
+
+# Interpolation linéaire de la force expérimentale aux mêmes abscisses
+F_exp_c <- approx(dl_exp, F_exp, xout = dl_comp)$y
+
+# Calcul des erreurs point par point
+err_abs <- F_ansys_c - F_exp_c                  # Erreur absolue signée (N)
+err_rel <- (err_abs / F_exp_c) * 100            # Erreur relative signée (%)
+
+# Fonction de synthèse des indicateurs
+calcul_indicateurs <- function(F_sim, F_ref, titre) {
+  e   <- F_sim - F_ref
+  mae <- mean(abs(e))
+  rmse <- sqrt(mean(e^2))
+  mape <- mean(abs(e) / F_ref) * 100
+  max_rel <- max(abs(e) / F_ref) * 100
+  r2  <- 1 - sum(e^2) / sum((F_ref - mean(F_ref))^2)
+  
+  cat("\n===", titre, "(n =", length(F_ref), "points) ===\n")
+  cat("MAE  (Erreur absolue moyenne) :", round(mae, 2), "N\n")
+  cat("RMSE (Erreur quadratique)     :", round(rmse, 2), "N\n")
+  cat("MAPE (Erreur relative moyenne):", round(mape, 2), "%\n")
+  cat("Erreur relative maximale      :", round(max_rel, 2), "%\n")
+  cat("Coefficient R²                :", round(r2, 5), "\n")
+}
+
+# Indicateurs sur tous les points communs vs zone plastique seule (sans le 1er point)
+calcul_indicateurs(F_ansys_c, F_exp_c, "Tous les points communs (0 à 5.27 mm)")
+calcul_indicateurs(F_ansys_c[-1], F_exp_c[-1], "Zone plastique uniquement (0.12 à 5.27 mm)")
+
+# Graphe de l'erreur relative en fonction de l'allongement (zone plastique)
+plot(dl_comp[-1], err_rel[-1], type = "o", pch = 16, col = "darkorange", lwd = 2,
+     ylim = c(-5, 5),
+     xlab = expression(paste("Allongement ", Delta, "L (mm, sur ", l[0], " = 25 mm)")),
+     ylab = "Erreur relative (%)",
+     main = "Évolution de l'erreur relative (ANSYS 8 mm vs Expérimental)")
+abline(h = 0, col = "black", lty = 2)
+grid()
+```
+
+

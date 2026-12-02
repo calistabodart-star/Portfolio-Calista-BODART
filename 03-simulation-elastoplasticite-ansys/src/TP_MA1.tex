@@ -1,0 +1,513 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={TP MA1},
+  pdfauthor={Calista},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{TP MA1}
+\author{Calista}
+\date{2026-11-18}
+
+\begin{document}
+\maketitle
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(readxl)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Warning: le package 'readxl' a été compilé avec la version R 4.6.2
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{df }\OtherTok{\textless{}{-}} \FunctionTok{read\_excel}\NormalTok{(}\StringTok{"tensileTests.xls"}\NormalTok{, }\AttributeTok{skip =} \DecValTok{2}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## New names:
+## * `∆L (y, mm)` -> `∆L (y, mm)...1`
+## * `∆L (x, mm)` -> `∆L (x, mm)...2`
+## * `Force (y, N)` -> `Force (y, N)...3`
+## * `∆L (y, mm)` -> `∆L (y, mm)...4`
+## * `∆L (x, mm)` -> `∆L (x, mm)...5`
+## * `Force (y, N)` -> `Force (y, N)...6`
+## * `∆L (y, mm)` -> `∆L (y, mm)...7`
+## * `∆L (x, mm)` -> `∆L (x, mm)...8`
+## * `Force (y, N)` -> `Force (y, N)...9`
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Constantes}
+\NormalTok{L0 }\OtherTok{\textless{}{-}} \DecValTok{25}              \CommentTok{\# mm}
+\NormalTok{S0 }\OtherTok{\textless{}{-}} \DecValTok{20} \SpecialCharTok{*} \FloatTok{2.5}        \CommentTok{\# mm\^{}2}
+\NormalTok{E  }\OtherTok{\textless{}{-}} \DecValTok{70000}           \CommentTok{\# MPa}
+
+\NormalTok{dl\_matrix }\OtherTok{\textless{}{-}} \FunctionTok{cbind}\NormalTok{(df[[}\DecValTok{1}\NormalTok{]], df[[}\DecValTok{4}\NormalTok{]], df[[}\DecValTok{7}\NormalTok{]])}
+\NormalTok{dl        }\OtherTok{\textless{}{-}} \FunctionTok{rowMeans}\NormalTok{(dl\_matrix, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{)}
+
+\CommentTok{\# On récupère toutes les forces}
+\NormalTok{F\_0  }\OtherTok{\textless{}{-}}\NormalTok{ df[[}\DecValTok{3}\NormalTok{]]}
+\NormalTok{F\_45 }\OtherTok{\textless{}{-}}\NormalTok{ df[[}\DecValTok{6}\NormalTok{]]}
+\NormalTok{F\_90 }\OtherTok{\textless{}{-}}\NormalTok{ df[[}\DecValTok{9}\NormalTok{]]}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{e   }\OtherTok{\textless{}{-}}\NormalTok{ dl }\SpecialCharTok{/}\NormalTok{ L0}
+\NormalTok{eps }\OtherTok{\textless{}{-}} \FunctionTok{log}\NormalTok{(}\DecValTok{1} \SpecialCharTok{+}\NormalTok{ e)        }\CommentTok{\# Déformation vraie (identique pour les 3 essais)}
+
+\NormalTok{sig\_0  }\OtherTok{\textless{}{-}}\NormalTok{ (F\_0 }\SpecialCharTok{/}\NormalTok{ S0)  }\SpecialCharTok{*}\NormalTok{ (}\DecValTok{1} \SpecialCharTok{+}\NormalTok{ e)}
+\NormalTok{sig\_45 }\OtherTok{\textless{}{-}}\NormalTok{ (F\_45 }\SpecialCharTok{/}\NormalTok{ S0) }\SpecialCharTok{*}\NormalTok{ (}\DecValTok{1} \SpecialCharTok{+}\NormalTok{ e)}
+\NormalTok{sig\_90 }\OtherTok{\textless{}{-}}\NormalTok{ (F\_90 }\SpecialCharTok{/}\NormalTok{ S0) }\SpecialCharTok{*}\NormalTok{ (}\DecValTok{1} \SpecialCharTok{+}\NormalTok{ e)}
+
+\NormalTok{sig\_matrix  }\OtherTok{\textless{}{-}} \FunctionTok{cbind}\NormalTok{(sig\_0, sig\_45, sig\_90)}
+\NormalTok{sig\_moyenne }\OtherTok{\textless{}{-}} \FunctionTok{rowMeans}\NormalTok{(sig\_matrix, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{)}
+
+\NormalTok{eps\_p }\OtherTok{\textless{}{-}}\NormalTok{ eps }\SpecialCharTok{{-}}\NormalTok{ (sig\_moyenne }\SpecialCharTok{/}\NormalTok{ E)}
+\NormalTok{sigma\_0 }\OtherTok{\textless{}{-}}\NormalTok{ sig\_moyenne[}\DecValTok{1}\NormalTok{]}
+
+\NormalTok{valides   }\OtherTok{\textless{}{-}} \FunctionTok{which}\NormalTok{(sig\_moyenne }\SpecialCharTok{\textgreater{}}\NormalTok{ sigma\_0 }\SpecialCharTok{\&}\NormalTok{ eps\_p }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{)}
+\NormalTok{eps\_p\_fit }\OtherTok{\textless{}{-}}\NormalTok{ eps\_p[valides]}
+\NormalTok{sig\_fit   }\OtherTok{\textless{}{-}}\NormalTok{ sig\_moyenne[valides]}
+
+\NormalTok{Y }\OtherTok{\textless{}{-}} \FunctionTok{log}\NormalTok{(sig\_fit }\SpecialCharTok{{-}}\NormalTok{ sigma\_0)}
+\NormalTok{X }\OtherTok{\textless{}{-}} \FunctionTok{log}\NormalTok{(eps\_p\_fit)}
+\NormalTok{modele }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(Y }\SpecialCharTok{\textasciitilde{}}\NormalTok{ X)}
+
+\NormalTok{n }\OtherTok{\textless{}{-}} \FunctionTok{as.numeric}\NormalTok{(}\FunctionTok{coef}\NormalTok{(modele)[}\StringTok{"X"}\NormalTok{])}
+\NormalTok{K }\OtherTok{\textless{}{-}} \FunctionTok{exp}\NormalTok{(}\FunctionTok{as.numeric}\NormalTok{(}\FunctionTok{coef}\NormalTok{(modele)[}\StringTok{"(Intercept)"}\NormalTok{]))}
+
+\FunctionTok{cat}\NormalTok{(}\StringTok{"Paramètres de Ludwik}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Paramètres de Ludwik
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cat}\NormalTok{(}\StringTok{"sigma\_0 (MPa) :"}\NormalTok{, }\FunctionTok{round}\NormalTok{(sigma\_0, }\DecValTok{2}\NormalTok{), }\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## sigma_0 (MPa) : 129.17
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cat}\NormalTok{(}\StringTok{"K (MPa)       :"}\NormalTok{, }\FunctionTok{round}\NormalTok{(K, }\DecValTok{2}\NormalTok{), }\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## K (MPa)       : 581.19
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cat}\NormalTok{(}\StringTok{"n             :"}\NormalTok{, }\FunctionTok{round}\NormalTok{(n, }\DecValTok{4}\NormalTok{), }\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## n             : 0.6163
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{plot}\NormalTok{(eps\_p, sig\_moyenne, }\AttributeTok{type =} \StringTok{"p"}\NormalTok{, }\AttributeTok{pch =} \DecValTok{16}\NormalTok{, }\AttributeTok{col =} \StringTok{"purple"}\NormalTok{,}
+     \AttributeTok{xlab =} \StringTok{"Déformation plastique équivalente"}\NormalTok{, }\AttributeTok{ylab =} \StringTok{"Contrainte vraie (MPa)"}\NormalTok{,}
+     \AttributeTok{main =} \StringTok{"Modèle de Ludwik (Courbe Moyenne)"}\NormalTok{)}
+\FunctionTok{lines}\NormalTok{(eps\_p\_fit, sigma\_0 }\SpecialCharTok{+}\NormalTok{ K }\SpecialCharTok{*}\NormalTok{ eps\_p\_fit}\SpecialCharTok{\^{}}\NormalTok{n, }\AttributeTok{col =} \StringTok{"black"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{TP_MA1_files/figure-latex/unnamed-chunk-2-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{eps\_min }\OtherTok{\textless{}{-}} \DecValTok{0}
+\NormalTok{eps\_max }\OtherTok{\textless{}{-}}\DecValTok{1}
+\NormalTok{nb\_points }\OtherTok{\textless{}{-}} \DecValTok{20}
+
+\NormalTok{epsilon\_p }\OtherTok{\textless{}{-}} \FunctionTok{seq}\NormalTok{(}\AttributeTok{from =}\NormalTok{ eps\_min, }\AttributeTok{to =}\NormalTok{ eps\_max, }\AttributeTok{length.out =}\NormalTok{ nb\_points)}
+
+\NormalTok{sigma }\OtherTok{\textless{}{-}}\NormalTok{ sigma\_0 }\SpecialCharTok{+}\NormalTok{ K }\SpecialCharTok{*}\NormalTok{ (epsilon\_p}\SpecialCharTok{\^{}}\NormalTok{n)}
+
+
+\NormalTok{courbe\_ludwik }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}
+  \AttributeTok{Deformation\_Plastique =}\NormalTok{ epsilon\_p,}
+  \AttributeTok{Contrainte\_MPa =}\NormalTok{ sigma}
+\NormalTok{)}
+
+\CommentTok{\# Affichage des premières lignes}
+\FunctionTok{head}\NormalTok{(courbe\_ludwik)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   Deformation_Plastique Contrainte_MPa
+## 1            0.00000000       129.1667
+## 2            0.05263158       223.8261
+## 3            0.10526316       274.2786
+## 4            0.15789474       315.4768
+## 5            0.21052632       351.6217
+## 6            0.26315789       384.4207
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{courbe\_ludwik}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##    Deformation_Plastique Contrainte_MPa
+## 1             0.00000000       129.1667
+## 2             0.05263158       223.8261
+## 3             0.10526316       274.2786
+## 4             0.15789474       315.4768
+## 5             0.21052632       351.6217
+## 6             0.26315789       384.4207
+## 7             0.31578947       414.7782
+## 8             0.36842105       443.2452
+## 9             0.42105263       470.1879
+## 10            0.47368421       495.8652
+## 11            0.52631579       520.4683
+## 12            0.57894737       544.1436
+## 13            0.63157895       567.0060
+## 14            0.68421053       589.1482
+## 15            0.73684211       610.6456
+## 16            0.78947368       631.5614
+## 17            0.84210526       651.9485
+## 18            0.89473684       671.8522
+## 19            0.94736842       691.3115
+## 20            1.00000000       710.3602
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Tracé de la courbe de Ludwik discrétisée (20 points)}
+\FunctionTok{plot}\NormalTok{(courbe\_ludwik}\SpecialCharTok{$}\NormalTok{Deformation\_Plastique, courbe\_ludwik}\SpecialCharTok{$}\NormalTok{Contrainte\_MPa,}
+     \AttributeTok{type =} \StringTok{"o"}\NormalTok{, }\AttributeTok{pch =} \DecValTok{16}\NormalTok{, }\AttributeTok{col =} \StringTok{"red"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{,}
+     \AttributeTok{xlab =} \FunctionTok{expression}\NormalTok{(}\FunctionTok{paste}\NormalTok{(}\StringTok{"Déformation plastique équivalente "}\NormalTok{, }\FunctionTok{bar}\NormalTok{(epsilon)}\SpecialCharTok{\^{}}\NormalTok{p)),}
+     \AttributeTok{ylab =} \StringTok{"Contrainte d\textquotesingle{}écoulement (MPa)"}\NormalTok{,}
+     \AttributeTok{main =} \StringTok{"Discrétisation multilinéaire de la loi de Ludwik (20 points)"}\NormalTok{)}
+
+\FunctionTok{grid}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{TP_MA1_files/figure-latex/unnamed-chunk-4-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(readxl)}
+
+\NormalTok{L0 }\OtherTok{\textless{}{-}} \DecValTok{25}          \CommentTok{\# mm (longueur de référence l0)}
+\NormalTok{S0 }\OtherTok{\textless{}{-}} \DecValTok{20} \SpecialCharTok{*} \FloatTok{2.5}    \CommentTok{\# mm\^{}2 (section initiale complète)}
+\NormalTok{E  }\OtherTok{\textless{}{-}} \DecValTok{70000}       \CommentTok{\# MPa}
+
+\CommentTok{\# DONNÉES EXPÉRIMENTALES }
+\NormalTok{df }\OtherTok{\textless{}{-}} \FunctionTok{read\_excel}\NormalTok{(}\StringTok{"tensileTests.xls"}\NormalTok{, }\AttributeTok{skip =} \DecValTok{2}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## New names:
+## * `∆L (y, mm)` -> `∆L (y, mm)...1`
+## * `∆L (x, mm)` -> `∆L (x, mm)...2`
+## * `Force (y, N)` -> `Force (y, N)...3`
+## * `∆L (y, mm)` -> `∆L (y, mm)...4`
+## * `∆L (x, mm)` -> `∆L (x, mm)...5`
+## * `Force (y, N)` -> `Force (y, N)...6`
+## * `∆L (y, mm)` -> `∆L (y, mm)...7`
+## * `∆L (x, mm)` -> `∆L (x, mm)...8`
+## * `Force (y, N)` -> `Force (y, N)...9`
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{dl\_exp }\OtherTok{\textless{}{-}} \FunctionTok{rowMeans}\NormalTok{(}\FunctionTok{cbind}\NormalTok{(df[[}\DecValTok{1}\NormalTok{]], df[[}\DecValTok{4}\NormalTok{]], df[[}\DecValTok{7}\NormalTok{]]), }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{)}
+\NormalTok{F\_0    }\OtherTok{\textless{}{-}}\NormalTok{ df[[}\DecValTok{3}\NormalTok{]]}
+\NormalTok{F\_45   }\OtherTok{\textless{}{-}}\NormalTok{ df[[}\DecValTok{6}\NormalTok{]]}
+\NormalTok{F\_90   }\OtherTok{\textless{}{-}}\NormalTok{ df[[}\DecValTok{9}\NormalTok{]]}
+\NormalTok{F\_exp  }\OtherTok{\textless{}{-}} \FunctionTok{rowMeans}\NormalTok{(}\FunctionTok{cbind}\NormalTok{(F\_0, F\_45, F\_90), }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{)}
+
+\NormalTok{e\_exp     }\OtherTok{\textless{}{-}}\NormalTok{ dl\_exp }\SpecialCharTok{/}\NormalTok{ L0}
+\NormalTok{eps\_exp   }\OtherTok{\textless{}{-}} \FunctionTok{log}\NormalTok{(}\DecValTok{1} \SpecialCharTok{+}\NormalTok{ e\_exp)}
+\NormalTok{sig\_exp   }\OtherTok{\textless{}{-}}\NormalTok{ (F\_exp }\SpecialCharTok{/}\NormalTok{ S0) }\SpecialCharTok{*}\NormalTok{ (}\DecValTok{1} \SpecialCharTok{+}\NormalTok{ e\_exp)}
+\NormalTok{eps\_p\_exp }\OtherTok{\textless{}{-}}\NormalTok{ eps\_exp }\SpecialCharTok{{-}}\NormalTok{ (sig\_exp }\SpecialCharTok{/}\NormalTok{ E)}
+
+\CommentTok{\#  DONNÉES ANSYS : 3.5 mm (data\_vf.csv) }
+\NormalTok{ansys\_35 }\OtherTok{\textless{}{-}} \FunctionTok{read.csv}\NormalTok{(}\StringTok{"data\_vf.csv"}\NormalTok{, }\AttributeTok{strip.white =} \ConstantTok{TRUE}\NormalTok{)}
+
+\NormalTok{dl\_35    }\OtherTok{\textless{}{-}}\NormalTok{ ansys\_35}\SpecialCharTok{$}\NormalTok{UX\_2 }\SpecialCharTok{*} \DecValTok{2} \SpecialCharTok{*} \DecValTok{1000}   \CommentTok{\# Symétrie x2 + m {-}\textgreater{} mm}
+\NormalTok{F\_35     }\OtherTok{\textless{}{-}}\NormalTok{ ansys\_35}\SpecialCharTok{$}\NormalTok{F\_TOTAL }\SpecialCharTok{*} \DecValTok{2}       \CommentTok{\# Symétrie x2 (en N)}
+\NormalTok{e\_35     }\OtherTok{\textless{}{-}}\NormalTok{ dl\_35 }\SpecialCharTok{/}\NormalTok{ L0}
+\NormalTok{eps\_35   }\OtherTok{\textless{}{-}} \FunctionTok{log}\NormalTok{(}\DecValTok{1} \SpecialCharTok{+}\NormalTok{ e\_35)}
+\NormalTok{sig\_35   }\OtherTok{\textless{}{-}}\NormalTok{ (F\_35 }\SpecialCharTok{/}\NormalTok{ S0) }\SpecialCharTok{*}\NormalTok{ (}\DecValTok{1} \SpecialCharTok{+}\NormalTok{ e\_35)}
+\NormalTok{eps\_p\_35 }\OtherTok{\textless{}{-}}\NormalTok{ eps\_35 }\SpecialCharTok{{-}}\NormalTok{ (sig\_35 }\SpecialCharTok{/}\NormalTok{ E)}
+
+\CommentTok{\# DONNÉES ANSYS : 8 mm (data0008.csv)}
+\NormalTok{ansys\_8 }\OtherTok{\textless{}{-}} \FunctionTok{read.csv}\NormalTok{(}\StringTok{"data0008.csv"}\NormalTok{, }\AttributeTok{strip.white =} \ConstantTok{TRUE}\NormalTok{)}
+
+\NormalTok{dl\_8    }\OtherTok{\textless{}{-}}\NormalTok{ ansys\_8}\SpecialCharTok{$}\NormalTok{U\_TOT }\SpecialCharTok{*} \DecValTok{1000}        \CommentTok{\# Déjà total, juste m {-}\textgreater{} mm}
+\NormalTok{F\_8     }\OtherTok{\textless{}{-}}\NormalTok{ ansys\_8}\SpecialCharTok{$}\NormalTok{F\_TOT               }\CommentTok{\# Déjà total (en N)}
+\NormalTok{e\_8     }\OtherTok{\textless{}{-}}\NormalTok{ dl\_8 }\SpecialCharTok{/}\NormalTok{ L0}
+\NormalTok{eps\_8   }\OtherTok{\textless{}{-}} \FunctionTok{log}\NormalTok{(}\DecValTok{1} \SpecialCharTok{+}\NormalTok{ e\_8)}
+\NormalTok{sig\_8   }\OtherTok{\textless{}{-}}\NormalTok{ (F\_8 }\SpecialCharTok{/}\NormalTok{ S0) }\SpecialCharTok{*}\NormalTok{ (}\DecValTok{1} \SpecialCharTok{+}\NormalTok{ e\_8)}
+\NormalTok{eps\_p\_8 }\OtherTok{\textless{}{-}}\NormalTok{ eps\_8 }\SpecialCharTok{{-}}\NormalTok{ (sig\_8 }\SpecialCharTok{/}\NormalTok{ E)}
+
+\CommentTok{\# GRAPHE 1 : Force {-} Déplacement}
+\NormalTok{xmax\_dl }\OtherTok{\textless{}{-}} \FunctionTok{max}\NormalTok{(dl\_exp, dl\_35, dl\_8, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{)}
+\NormalTok{ymax\_F  }\OtherTok{\textless{}{-}} \FunctionTok{max}\NormalTok{(F\_exp, F\_35, F\_8, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{*} \FloatTok{1.05}
+
+\FunctionTok{plot}\NormalTok{(dl\_exp, F\_exp, }\AttributeTok{type =} \StringTok{"l"}\NormalTok{, }\AttributeTok{col =} \StringTok{"blue"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{,}
+     \AttributeTok{xlim =} \FunctionTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, xmax\_dl), }\AttributeTok{ylim =} \FunctionTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, ymax\_F),}
+     \AttributeTok{xlab =} \FunctionTok{expression}\NormalTok{(}\FunctionTok{paste}\NormalTok{(}\StringTok{"Allongement "}\NormalTok{, Delta, }\StringTok{"L (mm, sur "}\NormalTok{, l[}\DecValTok{0}\NormalTok{], }\StringTok{" = 25 mm)"}\NormalTok{)),}
+     \AttributeTok{ylab =} \StringTok{"Force de traction (N)"}\NormalTok{,}
+     \AttributeTok{main =} \StringTok{"Comparaison Expérimental / ANSYS (Force {-} Déplacement)"}\NormalTok{)}
+
+\FunctionTok{lines}\NormalTok{(df[[}\DecValTok{1}\NormalTok{]], F\_0,  }\AttributeTok{col =} \StringTok{"purple"}\NormalTok{, }\AttributeTok{lty =} \DecValTok{3}\NormalTok{)}
+\FunctionTok{lines}\NormalTok{(df[[}\DecValTok{4}\NormalTok{]], F\_45, }\AttributeTok{col =} \StringTok{"purple"}\NormalTok{, }\AttributeTok{lty =} \DecValTok{3}\NormalTok{)}
+\FunctionTok{lines}\NormalTok{(df[[}\DecValTok{7}\NormalTok{]], F\_90, }\AttributeTok{col =} \StringTok{"purple"}\NormalTok{, }\AttributeTok{lty =} \DecValTok{3}\NormalTok{)}
+\FunctionTok{lines}\NormalTok{(dl\_exp, F\_exp, }\AttributeTok{col =} \StringTok{"blue"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{)}
+
+\FunctionTok{lines}\NormalTok{(dl\_8,  F\_8,  }\AttributeTok{col =} \StringTok{"darkorange"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{type =} \StringTok{"o"}\NormalTok{, }\AttributeTok{pch =} \DecValTok{17}\NormalTok{, }\AttributeTok{cex =} \FloatTok{0.7}\NormalTok{)}
+\FunctionTok{lines}\NormalTok{(dl\_35, F\_35, }\AttributeTok{col =} \StringTok{"red"}\NormalTok{,        }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{type =} \StringTok{"o"}\NormalTok{, }\AttributeTok{pch =} \DecValTok{16}\NormalTok{, }\AttributeTok{cex =} \FloatTok{0.7}\NormalTok{)}
+
+\FunctionTok{legend}\NormalTok{(}\StringTok{"bottomright"}\NormalTok{,}
+       \AttributeTok{legend =} \FunctionTok{c}\NormalTok{(}\StringTok{"Essais 0°, 45°, 90°"}\NormalTok{, }\StringTok{"Moyenne expérimentale"}\NormalTok{,}
+                  \StringTok{"ANSYS (3.5 mm)"}\NormalTok{, }\StringTok{"ANSYS (8 mm)"}\NormalTok{),}
+       \AttributeTok{col    =} \FunctionTok{c}\NormalTok{(}\StringTok{"purple"}\NormalTok{, }\StringTok{"blue"}\NormalTok{, }\StringTok{"red"}\NormalTok{, }\StringTok{"darkorange"}\NormalTok{),}
+       \AttributeTok{lty    =} \FunctionTok{c}\NormalTok{(}\DecValTok{3}\NormalTok{, }\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{),}
+       \AttributeTok{lwd    =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{2}\NormalTok{, }\DecValTok{2}\NormalTok{, }\DecValTok{2}\NormalTok{),}
+       \AttributeTok{pch    =} \FunctionTok{c}\NormalTok{(}\ConstantTok{NA}\NormalTok{, }\ConstantTok{NA}\NormalTok{, }\DecValTok{16}\NormalTok{, }\DecValTok{17}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{TP_MA1_files/figure-latex/unnamed-chunk-5-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# GRAPHE 2 : Contrainte vraie {-} Déformation plastique }
+\NormalTok{xmax\_ep  }\OtherTok{\textless{}{-}} \FunctionTok{max}\NormalTok{(eps\_p\_exp, eps\_p\_35, eps\_p\_8, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{)}
+\NormalTok{ymax\_sig }\OtherTok{\textless{}{-}} \FunctionTok{max}\NormalTok{(sig\_exp, sig\_35, sig\_8, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{*} \FloatTok{1.05}
+
+\FunctionTok{plot}\NormalTok{(eps\_p\_exp, sig\_exp, }\AttributeTok{type =} \StringTok{"p"}\NormalTok{, }\AttributeTok{pch =} \DecValTok{16}\NormalTok{, }\AttributeTok{col =} \StringTok{"blue"}\NormalTok{,}
+     \AttributeTok{xlim =} \FunctionTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, xmax\_ep), }\AttributeTok{ylim =} \FunctionTok{c}\NormalTok{(}\DecValTok{100}\NormalTok{, ymax\_sig),}
+     \AttributeTok{xlab =} \StringTok{"Déformation plastique équivalente"}\NormalTok{,}
+     \AttributeTok{ylab =} \StringTok{"Contrainte vraie (MPa)"}\NormalTok{,}
+     \AttributeTok{main =} \StringTok{"Comparaison Expérimental / ANSYS (Contrainte {-} Déformation)"}\NormalTok{)}
+
+\NormalTok{ep\_grid }\OtherTok{\textless{}{-}} \FunctionTok{seq}\NormalTok{(}\DecValTok{0}\NormalTok{, xmax\_ep, }\AttributeTok{length.out =} \DecValTok{200}\NormalTok{)}
+\FunctionTok{lines}\NormalTok{(ep\_grid, }\FloatTok{129.17} \SpecialCharTok{+} \FloatTok{581.19} \SpecialCharTok{*}\NormalTok{ ep\_grid}\SpecialCharTok{\^{}}\FloatTok{0.6163}\NormalTok{, }\AttributeTok{col =} \StringTok{"darkgreen"}\NormalTok{, }\AttributeTok{lty =} \DecValTok{2}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{)}
+
+\FunctionTok{lines}\NormalTok{(eps\_p\_8[eps\_p\_8 }\SpecialCharTok{\textgreater{}=} \DecValTok{0}\NormalTok{],   sig\_8[eps\_p\_8 }\SpecialCharTok{\textgreater{}=} \DecValTok{0}\NormalTok{],   }\AttributeTok{col =} \StringTok{"darkorange"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{type =} \StringTok{"o"}\NormalTok{, }\AttributeTok{pch =} \DecValTok{17}\NormalTok{, }\AttributeTok{cex =} \FloatTok{0.7}\NormalTok{)}
+\FunctionTok{lines}\NormalTok{(eps\_p\_35[eps\_p\_35 }\SpecialCharTok{\textgreater{}=} \DecValTok{0}\NormalTok{], sig\_35[eps\_p\_35 }\SpecialCharTok{\textgreater{}=} \DecValTok{0}\NormalTok{], }\AttributeTok{col =} \StringTok{"red"}\NormalTok{,        }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{, }\AttributeTok{type =} \StringTok{"o"}\NormalTok{, }\AttributeTok{pch =} \DecValTok{16}\NormalTok{, }\AttributeTok{cex =} \FloatTok{0.7}\NormalTok{)}
+
+\FunctionTok{legend}\NormalTok{(}\StringTok{"bottomright"}\NormalTok{,}
+       \AttributeTok{legend =} \FunctionTok{c}\NormalTok{(}\StringTok{"Moyenne expérimentale"}\NormalTok{, }\StringTok{"Modèle de Ludwik (Q1)"}\NormalTok{,}
+                  \StringTok{"ANSYS (3.5 mm)"}\NormalTok{, }\StringTok{"ANSYS (8 mm)"}\NormalTok{),}
+       \AttributeTok{col    =} \FunctionTok{c}\NormalTok{(}\StringTok{"blue"}\NormalTok{, }\StringTok{"darkgreen"}\NormalTok{, }\StringTok{"red"}\NormalTok{, }\StringTok{"darkorange"}\NormalTok{),}
+       \AttributeTok{lty    =} \FunctionTok{c}\NormalTok{(}\ConstantTok{NA}\NormalTok{, }\DecValTok{2}\NormalTok{, }\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{),}
+       \AttributeTok{pch    =} \FunctionTok{c}\NormalTok{(}\DecValTok{16}\NormalTok{, }\ConstantTok{NA}\NormalTok{, }\DecValTok{16}\NormalTok{, }\DecValTok{17}\NormalTok{),}
+       \AttributeTok{lwd    =} \FunctionTok{c}\NormalTok{(}\ConstantTok{NA}\NormalTok{, }\DecValTok{2}\NormalTok{, }\DecValTok{2}\NormalTok{, }\DecValTok{2}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{TP_MA1_files/figure-latex/unnamed-chunk-5-2.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# {-}{-}{-} CALCUL D\textquotesingle{}ERREUR POUR LA SIMULATION 8 mm (data0008.csv) {-}{-}{-}}
+
+\CommentTok{\# 1. Filtrage sur la plage commune (dl \textless{}= max expérimental = 5.84 mm)}
+\NormalTok{idx\_communs }\OtherTok{\textless{}{-}} \FunctionTok{which}\NormalTok{(dl\_8 }\SpecialCharTok{\textless{}=} \FunctionTok{max}\NormalTok{(dl\_exp, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{))}
+\NormalTok{dl\_comp     }\OtherTok{\textless{}{-}}\NormalTok{ dl\_8[idx\_communs]}
+\NormalTok{F\_ansys\_c   }\OtherTok{\textless{}{-}}\NormalTok{ F\_8[idx\_communs]}
+
+\CommentTok{\# 2. Interpolation linéaire de la force expérimentale aux mêmes abscisses}
+\NormalTok{F\_exp\_c }\OtherTok{\textless{}{-}} \FunctionTok{approx}\NormalTok{(dl\_exp, F\_exp, }\AttributeTok{xout =}\NormalTok{ dl\_comp)}\SpecialCharTok{$}\NormalTok{y}
+
+\CommentTok{\# 3. Calcul des erreurs point par point}
+\NormalTok{err\_abs }\OtherTok{\textless{}{-}}\NormalTok{ F\_ansys\_c }\SpecialCharTok{{-}}\NormalTok{ F\_exp\_c                  }\CommentTok{\# Erreur absolue signée (N)}
+\NormalTok{err\_rel }\OtherTok{\textless{}{-}}\NormalTok{ (err\_abs }\SpecialCharTok{/}\NormalTok{ F\_exp\_c) }\SpecialCharTok{*} \DecValTok{100}            \CommentTok{\# Erreur relative signée (\%)}
+
+\CommentTok{\# Fonction de synthèse des indicateurs}
+\NormalTok{calcul\_indicateurs }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(F\_sim, F\_ref, titre) \{}
+\NormalTok{  e   }\OtherTok{\textless{}{-}}\NormalTok{ F\_sim }\SpecialCharTok{{-}}\NormalTok{ F\_ref}
+\NormalTok{  mae }\OtherTok{\textless{}{-}} \FunctionTok{mean}\NormalTok{(}\FunctionTok{abs}\NormalTok{(e))}
+\NormalTok{  rmse }\OtherTok{\textless{}{-}} \FunctionTok{sqrt}\NormalTok{(}\FunctionTok{mean}\NormalTok{(e}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{))}
+\NormalTok{  mape }\OtherTok{\textless{}{-}} \FunctionTok{mean}\NormalTok{(}\FunctionTok{abs}\NormalTok{(e) }\SpecialCharTok{/}\NormalTok{ F\_ref) }\SpecialCharTok{*} \DecValTok{100}
+\NormalTok{  max\_rel }\OtherTok{\textless{}{-}} \FunctionTok{max}\NormalTok{(}\FunctionTok{abs}\NormalTok{(e) }\SpecialCharTok{/}\NormalTok{ F\_ref) }\SpecialCharTok{*} \DecValTok{100}
+\NormalTok{  r2  }\OtherTok{\textless{}{-}} \DecValTok{1} \SpecialCharTok{{-}} \FunctionTok{sum}\NormalTok{(e}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{) }\SpecialCharTok{/} \FunctionTok{sum}\NormalTok{((F\_ref }\SpecialCharTok{{-}} \FunctionTok{mean}\NormalTok{(F\_ref))}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{)}
+  
+  \FunctionTok{cat}\NormalTok{(}\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{==="}\NormalTok{, titre, }\StringTok{"(n ="}\NormalTok{, }\FunctionTok{length}\NormalTok{(F\_ref), }\StringTok{"points) ===}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+  \FunctionTok{cat}\NormalTok{(}\StringTok{"MAE  (Erreur absolue moyenne) :"}\NormalTok{, }\FunctionTok{round}\NormalTok{(mae, }\DecValTok{2}\NormalTok{), }\StringTok{"N}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+  \FunctionTok{cat}\NormalTok{(}\StringTok{"RMSE (Erreur quadratique)     :"}\NormalTok{, }\FunctionTok{round}\NormalTok{(rmse, }\DecValTok{2}\NormalTok{), }\StringTok{"N}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+  \FunctionTok{cat}\NormalTok{(}\StringTok{"MAPE (Erreur relative moyenne):"}\NormalTok{, }\FunctionTok{round}\NormalTok{(mape, }\DecValTok{2}\NormalTok{), }\StringTok{"\%}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+  \FunctionTok{cat}\NormalTok{(}\StringTok{"Erreur relative maximale      :"}\NormalTok{, }\FunctionTok{round}\NormalTok{(max\_rel, }\DecValTok{2}\NormalTok{), }\StringTok{"\%}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+  \FunctionTok{cat}\NormalTok{(}\StringTok{"Coefficient R²                :"}\NormalTok{, }\FunctionTok{round}\NormalTok{(r2, }\DecValTok{5}\NormalTok{), }\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\NormalTok{\}}
+
+\CommentTok{\# Indicateurs sur tous les points communs vs zone plastique seule (sans le 1er point)}
+\FunctionTok{calcul\_indicateurs}\NormalTok{(F\_ansys\_c, F\_exp\_c, }\StringTok{"Tous les points communs (0 à 5.27 mm)"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## === Tous les points communs (0 à 5.27 mm) (n = 13 points) ===
+## MAE  (Erreur absolue moyenne) : 221.6 N
+## RMSE (Erreur quadratique)     : 294.46 N
+## MAPE (Erreur relative moyenne): 2.28 %
+## Erreur relative maximale      : 10.85 %
+## Coefficient R²                : 0.98521
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{calcul\_indicateurs}\NormalTok{(F\_ansys\_c[}\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{], F\_exp\_c[}\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{], }\StringTok{"Zone plastique uniquement (0.12 à 5.27 mm)"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## === Zone plastique uniquement (0.12 à 5.27 mm) (n = 12 points) ===
+## MAE  (Erreur absolue moyenne) : 179.42 N
+## RMSE (Erreur quadratique)     : 223.15 N
+## MAPE (Erreur relative moyenne): 1.56 %
+## Erreur relative maximale      : 3.68 %
+## Coefficient R²                : 0.99018
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# 4. Graphe de l\textquotesingle{}erreur relative en fonction de l\textquotesingle{}allongement (zone plastique)}
+\FunctionTok{plot}\NormalTok{(dl\_comp[}\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{], err\_rel[}\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{], }\AttributeTok{type =} \StringTok{"o"}\NormalTok{, }\AttributeTok{pch =} \DecValTok{16}\NormalTok{, }\AttributeTok{col =} \StringTok{"darkorange"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{,}
+     \AttributeTok{ylim =} \FunctionTok{c}\NormalTok{(}\SpecialCharTok{{-}}\DecValTok{5}\NormalTok{, }\DecValTok{5}\NormalTok{),}
+     \AttributeTok{xlab =} \FunctionTok{expression}\NormalTok{(}\FunctionTok{paste}\NormalTok{(}\StringTok{"Allongement "}\NormalTok{, Delta, }\StringTok{"L (mm, sur "}\NormalTok{, l[}\DecValTok{0}\NormalTok{], }\StringTok{" = 25 mm)"}\NormalTok{)),}
+     \AttributeTok{ylab =} \StringTok{"Erreur relative (\%)"}\NormalTok{,}
+     \AttributeTok{main =} \StringTok{"Évolution de l\textquotesingle{}erreur relative (ANSYS 8 mm vs Expérimental)"}\NormalTok{)}
+\FunctionTok{abline}\NormalTok{(}\AttributeTok{h =} \DecValTok{0}\NormalTok{, }\AttributeTok{col =} \StringTok{"black"}\NormalTok{, }\AttributeTok{lty =} \DecValTok{2}\NormalTok{)}
+\FunctionTok{grid}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{TP_MA1_files/figure-latex/unnamed-chunk-6-1.pdf}}
+
+\end{document}
