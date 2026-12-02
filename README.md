@@ -22,13 +22,13 @@ portfolio/
 ├── 04-GAN-WGAN/                              # Projet de fin de Master 2 (en cours - non visible)
 |
 |
-├── 05-analyse-donnes-acp-C++/                # Projet d'analyse en composante principale en C++ (en cours - non visible)
+├── 05-analyse-donnees-acp-C++/                # Projet d'analyse en composante principale en C++ (en cours - non visible)
 |
 |
-├── 06-analyse-donnes-series_financieres/     # Projet d'analyse de séries financières (en cours - non visible)
+├── 06-analyse-donnees-series_financieres/     # Projet d'analyse de séries financières (en cours - non visible)
 |
 |
-└── 07-analyse-donnes-acp-afc/                # Projet d'analyse de données : Au-delà du diplôme: quels profils d'insertion pour les masters français?
+└── 07-analyse-donnees-acp-afc/                # Projet d'analyse de données : Au-delà du diplôme: quels profils d'insertion pour les masters français?
 │   ├── fr-esr-insertion_professionnelle-master #dataset                                          
 │   └── Projet_acp_Bodart_Calista_et_Gambillon_Emilie    # Rapport en R markdown
 ```
